@@ -24,8 +24,8 @@ HUMAIN : idée
    verdict PASS/FAIL avec preuves
    ↓
 ⑤ VÉRIFICATEUR UX (profil verificateur-ux)
-   build Tauri release OBLIGATOIRE, exe lancé via agent-desktop (MCP desktop_*)
-   teste l'app réelle, PAS le serveur dev
+   teste la VERSION UTILISATEUR (artefact prod : exe Tauri, APK, site déployé, CLI...)
+   lancée via agent-desktop (MCP desktop_*), PAS le serveur dev
    snapshot → click → mesure → compare maquette
    verdict bloquant sur le mesurable
    ↓
@@ -75,6 +75,6 @@ feature/<nom>  →  dev  →  main
 - **Accès mémoire agents CLI** : hook session_start injecte index + lecture fiches à la demande + digest inline dans TOML subagents
 - **Éclaireur** : appelé à la demande par architecte ou codeur
 - **agent-desktop** : MCP stdio (tools desktop_* hérités par les subagents) + digest INLINE dans le TOML (les subagents ne chargent PAS les skills)
-- **Vérif UX** : teste le BUILD TAURI (exe release), pas seulement le dev server
+- **Vérif UX** : teste la VERSION UTILISATEUR (artefact prod), jamais seulement le dev server
 - **Orchestration** : la SESSION principale orchestre (les subagents ne peuvent pas spawn d'autres subagents)
 - **/loop** : rappel goût uniquement (2h). JAMAIS de vigie CI auto — les loops se déclenchent quand la session est idle, même pendant un subagent
