@@ -22,8 +22,9 @@ Piloter une mission de logiciel de l'idée au merge : cadrage → spawn subagent
 
 ## 3. PROTOCOLE — 9 ÉTAPES, DANS L'ORDRE
 
-### ÉTAPE 1 — CADRAGE (toi + l'humain)
+### ÉTAPE 0 — CADRAGE (toi + l'humain, via /cadrage)
 
+Commande : `/cadrage <idée>`. Le hook autorise /cadrage, bloque /factory sans cadrage.
 Action : pose des questions à l'humain. Rien d'autre.
 
 ```
@@ -37,6 +38,10 @@ Action : pose des questions à l'humain. Rien d'autre.
 1.8 Attends que l'humain dise « cadré »
 1.9 Sauvegarde dans vault/projets/<nom>/cadrage/v1.md (jamais écrasé, v2, v3...)
 ```
+
+### ÉTAPE 1 — LANCER /factory (toi)
+
+Commande : `/factory`. Le hook vérifie que le cadrage existe. Puis tu spawn les subagents.
 
 ### ÉTAPE 2 — ARCHITECTE
 

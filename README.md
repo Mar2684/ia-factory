@@ -55,7 +55,8 @@ cd $env:USERPROFILE\Documents\Projets\mon-app
 
 | Commande | Rôle |
 |---|---|
-| `/factory <idée>` | Lance la boucle complète (9 étapes) |
+| `/cadrage <idée>` | Cadrage (questions + maquette + F1..Fn + « cadré ») |
+| `/factory` | Production après cadrage validé (spawn subagents) |
 | `/factory-status` | État de la mission en cours |
 | `/factory-loop` | Configure vigie CI (5 min) + rappel goût (2h) |
 | `/factory-release v1.2.3` | Merge dev → main avec tag (main = déployé uniquement) |

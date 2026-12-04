@@ -1,22 +1,31 @@
 ---
 name: factory
-description: "Lancer une mission IA Factory dans ce projet. Lis d'abord AGENTS.md à la racine — il contient le protocole complet de l'orchestrateur. Phase 1 : cadrage avec l'humain. Phase 2 : spawn des subagents."
+description: "Lancer la production après cadrage validé : /factory. Le hook bloque si aucun cadrage 'cadré' n'existe — lance /cadrage d'abord. TU spawn les subagents dans l'ordre."
 user-invocable: true
 allowed-tools: bash read_file write_file edit agents_spawn
 ---
 
-# /factory — Lancer une mission
+# /factory — Lancer la production (après /cadrage)
 
-Usage : `/factory <idée ou instruction>`
+Usage : `/factory` (le cadrage doit exister et être validé)
 
-## ⚠️ PROTOCOLE OBLIGATOIRE — tout est dans AGENTS.md à la racine
+## ⚠️ PRÉREQUIS : cadrage validé
 
-**Lis AGENTS.md maintenant.** Il définit que tu es l'orchestrateur et le protocole en 9 étapes.
+Le hook `factory-cadrage-gate` bloque cette commande si aucun fichier `vault/projets/<nom>/cadrage/v*.md` ne contient « cadré ». Si bloqué → lance `/cadrage <idée>` d'abord.
 
-Résumé (mais AGENTS.md fait foi) :
+## PROTOCOLE (AGENTS.md à la racine fait foi)
 
-1. **Cadrage d'abord** (hook dur bloque sinon) : questions → maquette → F1..Fn → « cadré » → vault
-2. **Puis spawn les subagents toi-même** : architecte → codeur → examinateur → verificateur-ux → (goût humain) → retoucheur
-3. **Merge sur dev**, jamais main (`/factory-release vX.Y.Z` pour main)
+Tu es l'orchestrateur. Le cadrage existe. Passe à la production :
 
-🚫 Ne lis pas le code, ne code rien toi-même avant le cadrage.
+```
+① spawn "architecte"       → plan technique
+② spawn "codeur"           → feature sur feature/<nom>, merge dev, CI verte
+③ spawn "examinateur"      → verdict PASS/FAIL
+④ spawn "verificateur-ux"  → teste l'artefact utilisateur (version prod)
+⑤ GOÛT HUMAIN             → t'arrêter, l'humain teste
+⑥ spawn "retoucheur" (si retours)
+⑦ TU merge dev + push + /ecrire-memoire
+⑧ TU rapport
+```
+
+🚫 Ne lis pas le code toi-même. Ne code pas. Spawn les subagents.
