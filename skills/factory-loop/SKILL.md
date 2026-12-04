@@ -1,1 +1,28 @@
-{"content":"---\nname: factory-loop\ndescription: \"Configurer les boucles /loop de la factory : vigie CI (toutes les 5 min) + rappel goût humain (toutes les 2h)\"\nuser-invocable: true\nallowed-tools: bash\n---\n\n# /factory-loop — Configurer les boucles récurrentes\n\nConfigure deux /loop via l'outil cron :\n\n## 1. Vigie CI (toutes les 5 minutes)\n```\nVérifie l'état du chantier : git status, dernière CI, stagnation ?\nSi anomalie → escalade. Si nominal → rapport court.\n```\n\n## 2. Rappel goût (toutes les 2 heures)\n```\nRappelle à l'humain que le goût de l'app est en attente (étape 6 de la boucle).\n```\n\n## Commandes\n\n- `/factory-loop` → configure les deux loops\n- `/factory-loop vigie` → seulement la vigie\n- `/factory-loop rappel` → seulement le rappel\n- `/factory-loop stop` → annule tous les loops de la session\n","file_size_bytes":819,"lines_read":28,"next_offset":null,"offset":0,"path":"/mnt/c/Users/mariu/Documents/Projets/IA Factory/ia-factory/skills/factory-loop/SKILL.md","returned_bytes":819,"total_lines":28,"was_truncated":false}
+---
+name: factory-loop
+description: "Configurer les boucles /loop de la factory : vigie CI (toutes les 5 min) + rappel goût humain (toutes les 2h)"
+user-invocable: true
+allowed-tools: bash
+---
+
+# /factory-loop — Configurer les boucles récurrentes
+
+Configure deux /loop via l'outil cron :
+
+## 1. Vigie CI (toutes les 5 minutes)
+```
+Vérifie l'état du chantier : git status, dernière CI, stagnation ?
+Si anomalie → escalade. Si nominal → rapport court.
+```
+
+## 2. Rappel goût (toutes les 2 heures)
+```
+Rappelle à l'humain que le goût de l'app est en attente (étape 6 de la boucle).
+```
+
+## Commandes
+
+- `/factory-loop` → configure les deux loops
+- `/factory-loop vigie` → seulement la vigie
+- `/factory-loop rappel` → seulement le rappel
+- `/factory-loop stop` → annule tous les loops de la session

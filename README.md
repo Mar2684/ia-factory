@@ -1,6 +1,6 @@
 # 🏭 IA Factory
 
-> Une software factory dans **Vibe CLI** — boucle réfléchie de 9 étapes, 8 agents spécialisés Mistral, mémoire LLM Wiki partagée, vérification UX réelle via agent-desktop.
+> Une software factory dans **Vibe CLI** — boucle de 9 étapes, 7 subagents spécialisés Mistral + cadrage par la session, mémoire LLM Wiki partagée, vérification UX réelle via agent-desktop.
 
 [![GitHub](https://img.shields.io/badge/GitHub-Mar2684%2Fia--factory-black?logo=github)](https://github.com/Mar2684/ia-factory)
 [![Branches](https://img.shields.io/badge/branches-main%20%7C%20dev-blue)]()
@@ -12,9 +12,9 @@
 Une idée de logiciel → une boucle orchestrée d'agents Mistral → un livrable testé, goûté, mergé manuellement.
 
 ```
-idée → ①cadrage → ②architecte → ③codeur → ④examinateur → ⑤vérif UX → ⑥goût humain → ⑦fix → ⑧merge dev → ⑨rapport
-              ↓ éclaireur (à la demande)
-         mémoire vault (apprend de chaque mission, partagé entre tous les projets)
+idée → ①cadrage (TOI, la session) → spawn ②orchestrateur → ③codeur → ④examinateur → ⑤vérif UX → ⑥goût humain → ⑦fix → ⑧merge dev → ⑨rapport
+                                          ↓ éclaireur (à la demande)
+                              mémoire vault (apprend de chaque mission)
 ```
 
 ## 🚀 Installation rapide
@@ -69,18 +69,19 @@ feature/<nom>  →  dev  →  main
               test install
 ```
 
-## 🤖 Les 8 agents (profils TOML dans `agents/`)
+## 🤖 Les 7 agents subagents (profils TOML dans `agents/`)
 
-| Profil | Rôle |
-|---|---|
-| `orchestrateur` | Enchaîne les 9 étapes, spawne les subagents |
-| `cadrage` | CDC complet + maquettes HTML + F1..Fn + « cadré » |
-| `architecte` | Plan technique (signatures = contrat), spawn éclaireur si besoin |
-| `eclaireur` | Teste une techno inconnue, fiche preuve dans le vault (à la demande) |
-| `codeur` | Une grosse passe sur `feature/*`, CI verte, auto-test |
-| `examinateur` | Revue indépendante, capteurs exécutés, verdict PASS/FAIL |
-| `verificateur-ux` | agent-desktop (75 tools MCP) teste l'app réelle sur le PC |
-| `retoucheur` | Voie rapide : 1 fix avec cahier de correction + preuve |
+> Le **cadrage** n'est PAS un subagent : il est fait par la session principale (seule capable de parler à l'humain).
+
+| Profil | Rôle | Spawné par |
+|---|---|---|
+| `orchestrateur` | Pilote les étapes 2-9 | la session (après « cadré ») |
+| `architecte` | Plan technique (signatures = contrat) | l'orchestrateur |
+| `codeur` | Une grosse passe sur `feature/*`, CI verte | l'orchestrateur |
+| `eclaireur` | Teste une techno, fiche preuve dans le vault | architecte ou codeur (à la demande) |
+| `examinateur` | Revue indépendante, verdict PASS/FAIL | l'orchestrateur |
+| `verificateur-ux` | agent-desktop (75 tools MCP) teste l'app réelle | l'orchestrateur |
+| `retoucheur` | Voie rapide : 1 fix avec preuve | l'orchestrateur |
 
 Tous en `mistral-large-4`. L'économie vient de la structure (sessions neuves, mono-chantier, grosse passe), pas du modèle.
 

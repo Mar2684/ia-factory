@@ -1,1 +1,97 @@
-{"content":"# Hooks IA Factory — garde-fous DURS + injection mémoire\n# À copier dans <projet>/.vibe/hooks.toml par l'installateur\n\n# ── GARDE-FOUS ──────────────────────────────────────────────\n\n[[hooks]]\nname = \"deny-dangerous-bash\"\ntype = \"pre_tool\"\nmatch = \"re:bash|process_start|git_bash\"\nstrict = true\ndescription = \"Bloque rm -rf, force push, reset hard, suppressions massives\"\ncommand = \"\"\"\npython3 -c \"\nimport json, sys, re\ndata = json.load(sys.stdin)\ncmd = data.get('tool_input', {}).get('command', '')\npatterns = [r'rm\\\\s+-[rf]{1,2}\\\\s+/', r'git\\\\s+push\\\\s+.*--force', r'git\\\\s+reset\\\\s+--hard', r'git\\\\s+clean\\\\s+-fd', r'DROP\\\\s+TABLE']\nfor pat in patterns:\n    if re.search(pat, cmd, re.IGNORECASE):\n        print(json.dumps({'decision': 'deny', 'reason': 'Commande dangereuse bloquée par la factory'}))\n        sys.exit(0)\n\"\n\"\"\"\n\n[[hooks]]\nname = \"secret-scan\"\ntype = \"pre_tool\"\nmatch = \"re:write_file|edit|create_or_update_file|push_files\"\nstrict = true\ndescription = \"Bloque l'écriture de secrets (clés API, tokens) dans les fichiers\"\ncommand = \"\"\"\npython3 -c \"\nimport json, sys, re\ndata = json.load(sys.stdin)\ncontent = data.get('tool_input', {}).get('content', '')\npatterns = [r'sk-[a-zA-Z0-9]{20,}', r'ghp_[a-zA-Z0-9]{36}', r'github_pat_[a-zA-Z0-9_]{20,}', r'MISTRAL_API_KEY=[a-zA-Z0-9]{10,}']\nfor pat in patterns:\n    if re.search(pat, content):\n        print(json.dumps({'decision': 'deny', 'reason': 'Secret détecté — jamais de clé API dans le code'}))\n        sys.exit(0)\n\"\n\"\"\"\n\n[[hooks]]\nname = \"commit-before-mission\"\ntype = \"pre_agent\"\nmatch = \"main\"\ndescription = \"Worktree propre avant une mission (leçon ㉗)\"\ncommand = \"\"\"\npython3 -c \"\nimport json, sys, subprocess\ndata = json.load(sys.stdin)\nprompt = data.get('prompt', '').lower()\nif any(k in prompt for k in ['/factory', 'nouvelle mission', 'cadrage', 'construire']):\n    try:\n        r = subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True, cwd=data.get('cwd', '.'))\n        if r.stdout.strip():\n            print(json.dumps({'decision': 'deny', 'reason': 'Worktree non propre — committer avant de lancer (leçon ㉗)'}))\n            sys.exit(0)\n    except: pass\n\"\n\"\"\"\n\n# ── MÉMOIRE ─────────────────────────────────────────────────\n\n[[hooks]]\nname = \"inject-vault-index\"\ntype = \"session_start\"\nmatch = \"startup\"\ndescription = \"Injecte l'index du vault mémoire dans le contexte de démarrage\"\ncommand = \"\"\"\npython3 -c \"\nimport json, sys, os\ndata = json.load(sys.stdin)\nvault = '/mnt/c/Users/mariu/Documents/vault/index.md'\nif os.path.exists(vault):\n    with open(vault) as f:\n        content = f.read()[:3000]\n    print(json.dumps({'hook_specific_output': {'additional_context': '## Mémoire IA Factory (vault/index.md)\\\\n' + content}}))\n\"\n\"\"\"\n\n# ── MESURE ──────────────────────────────────────────────────\n\n[[hooks]]\nname = \"mesure-tokens\"\ntype = \"post_agent\"\nmatch = \"main\"\ndescription = \"Note la conso tokens de la session après chaque tour\"\ncommand = \"\"\"\npython3 -c \"\nimport json, sys\ndata = json.load(sys.stdin)\nsid = data.get('session_id', '')[:8]\nprint(json.dumps({'system_message': f'Session {sid} — mesure tokens dans ~/.vibe/logs/session/unified/'}))\n\"\n\"\"\"\n","file_size_bytes":3489,"lines_read":97,"next_offset":null,"offset":0,"path":"/mnt/c/Users/mariu/Documents/Projets/IA Factory/ia-factory/hooks/hooks.toml","returned_bytes":3489,"total_lines":97,"was_truncated":false}
+# Hooks IA Factory — garde-fous DURS + injection mémoire
+# À copier dans <projet>/.vibe/hooks.toml par l'installateur
+
+# ── GARDE-FOUS ──────────────────────────────────────────────
+
+[[hooks]]
+name = "deny-dangerous-bash"
+type = "pre_tool"
+match = "re:bash|process_start|git_bash"
+strict = true
+description = "Bloque rm -rf, force push, reset hard, suppressions massives"
+command = """
+python3 -c "
+import json, sys, re
+data = json.load(sys.stdin)
+cmd = data.get('tool_input', {}).get('command', '')
+patterns = [r'rm\\s+-[rf]{1,2}\\s+/', r'git\\s+push\\s+.*--force', r'git\\s+reset\\s+--hard', r'git\\s+clean\\s+-fd', r'DROP\\s+TABLE']
+for pat in patterns:
+    if re.search(pat, cmd, re.IGNORECASE):
+        print(json.dumps({'decision': 'deny', 'reason': 'Commande dangereuse bloquée par la factory'}))
+        sys.exit(0)
+"
+"""
+
+[[hooks]]
+name = "secret-scan"
+type = "pre_tool"
+match = "re:write_file|edit|create_or_update_file|push_files"
+strict = true
+description = "Bloque l'écriture de secrets (clés API, tokens) dans les fichiers"
+command = """
+python3 -c "
+import json, sys, re
+data = json.load(sys.stdin)
+content = data.get('tool_input', {}).get('content', '')
+patterns = [r'sk-[a-zA-Z0-9]{20,}', r'ghp_[a-zA-Z0-9]{36}', r'github_pat_[a-zA-Z0-9_]{20,}', r'MISTRAL_API_KEY=[a-zA-Z0-9]{10,}']
+for pat in patterns:
+    if re.search(pat, content):
+        print(json.dumps({'decision': 'deny', 'reason': 'Secret détecté — jamais de clé API dans le code'}))
+        sys.exit(0)
+"
+"""
+
+[[hooks]]
+name = "commit-before-mission"
+type = "pre_agent"
+match = "main"
+description = "Worktree propre avant une mission (leçon ㉗)"
+command = """
+python3 -c "
+import json, sys, subprocess
+data = json.load(sys.stdin)
+prompt = data.get('prompt', '').lower()
+if any(k in prompt for k in ['/factory', 'nouvelle mission', 'cadrage', 'construire']):
+    try:
+        r = subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True, cwd=data.get('cwd', '.'))
+        if r.stdout.strip():
+            print(json.dumps({'decision': 'deny', 'reason': 'Worktree non propre — committer avant de lancer (leçon ㉗)'}))
+            sys.exit(0)
+    except: pass
+"
+"""
+
+# ── MÉMOIRE ─────────────────────────────────────────────────
+
+[[hooks]]
+name = "inject-vault-index"
+type = "session_start"
+match = "startup"
+description = "Injecte l'index du vault mémoire dans le contexte de démarrage"
+command = """
+python3 -c "
+import json, sys, os
+data = json.load(sys.stdin)
+vault = '/mnt/c/Users/mariu/Documents/vault/index.md'
+if os.path.exists(vault):
+    with open(vault) as f:
+        content = f.read()[:3000]
+    print(json.dumps({'hook_specific_output': {'additional_context': '## Mémoire IA Factory (vault/index.md)\\n' + content}}))
+"
+"""
+
+# ── MESURE ──────────────────────────────────────────────────
+
+[[hooks]]
+name = "mesure-tokens"
+type = "post_agent"
+match = "main"
+description = "Note la conso tokens de la session après chaque tour"
+command = """
+python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+sid = data.get('session_id', '')[:8]
+print(json.dumps({'system_message': f'Session {sid} — mesure tokens dans ~/.vibe/logs/session/unified/'}))
+"
+"""
