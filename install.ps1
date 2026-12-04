@@ -73,7 +73,7 @@ if ($configContent -notmatch "agent-desktop") {
 [[mcp_servers]]
 name = "agent-desktop"
 transport = "stdio"
-command = '$env:APPDATA\npm\node_modules\agent-desktop\bin\agent-desktop-win32-x64.exe'
+command = "$env:APPDATA\npm\node_modules\agent-desktop\bin\agent-desktop-win32-x64.exe"
 args = ["mcp"]
 "@
     Add-Content -Path $configPath -Value $mcpBlock -Encoding UTF8
@@ -82,12 +82,9 @@ args = ["mcp"]
     Write-Host "[OK] MCP agent-desktop deja configure" -ForegroundColor Green
 }
 
-# --- 5. Hooks utilisateur ---
-$hooksDest = Join-Path $VIBE_HOME "hooks.toml"
-if (-not (Test-Path $hooksDest)) {
-    Copy-Item (Join-Path $SRC "hooks\hooks.toml") $hooksDest -Force
-    Write-Host "[OK] hooks.toml utilisateur copie" -ForegroundColor Green
-}
+# --- 5. PAS de hooks au niveau user ---
+# Les hooks factory vont dans chaque PROJET (.vibe/hooks.toml du projet), pas globalement.
+# Comme ca, seules les sessions dans un dossier projet ont les garde-fous factory.
 
 Write-Host ""
 Write-Host "============================================" -ForegroundColor Cyan
