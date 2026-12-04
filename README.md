@@ -69,21 +69,19 @@ feature/<nom>  →  dev  →  main
               test install
 ```
 
-## 🤖 Les 7 agents subagents (profils TOML dans `agents/`)
+## 🤖 Les 6 subagents (la session principale EST l'orchestrateur)
 
-> Le **cadrage** n'est PAS un subagent : il est fait par la session principale (seule capable de parler à l'humain).
+> Les sous-agents ne peuvent pas spawn d'autres sous-agents. La session orchestre tout.
 
 | Profil | Rôle | Spawné par |
 |---|---|---|
-| `orchestrateur` | Pilote les étapes 2-9 | la session (après « cadré ») |
-| `architecte` | Plan technique (signatures = contrat) | l'orchestrateur |
-| `codeur` | Une grosse passe sur `feature/*`, CI verte | l'orchestrateur |
-| `eclaireur` | Teste une techno, fiche preuve dans le vault | architecte ou codeur (à la demande) |
-| `examinateur` | Revue indépendante, verdict PASS/FAIL | l'orchestrateur |
-| `verificateur-ux` | agent-desktop (75 tools MCP) teste l'app réelle | l'orchestrateur |
-| `retoucheur` | Voie rapide : 1 fix avec preuve | l'orchestrateur |
+| `architecte` | Plan technique | la session |
+| `codeur` | Grosse passe sur `feature/*` | la session |
+| `eclaireur` | Teste une techno, fiche vault | la session (à la demande) |
+| `examinateur` | Revue PASS/FAIL | la session |
+| `verificateur-ux` | agent-desktop teste l'app | la session |
+| `retoucheur` | 1 fix avec preuve | la session |
 
-Tous en `mistral-large-4`. L'économie vient de la structure (sessions neuves, mono-chantier, grosse passe), pas du modèle.
 
 ## 🧠 Mémoire (vault LLM Wiki)
 

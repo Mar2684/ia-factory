@@ -5,12 +5,11 @@
 ```
 HUMAIN : idée
    ↓
-① CADRAGE — fait par la SESSION PRINCIPALE (pas un subagent, car seul l'humain parle à la session)
-   discute, maquette HTML, F1..Fn numérotés, CDC complet
-   validation par « cadré » → vault/projets/<nom>/cadrage/v<n>.md
-   puis la session SPAWN le profil "orchestrateur" avec le CDC validé
-   ↓
-② ARCHITECTE (spawné par l'orchestrateur)
+① CADRAGE — fait par la SESSION PRINCIPALE (elle seule parle à l'humain)
+   discute, maquette HTML, F1..Fn, CDC complet, « cadré »
+   → vault/projets/<nom>/cadrage/v<n>.md
+   ↓ la SESSION spawn directement chaque subagent dans l'ordre
+② ARCHITECTE (spawné par la session)
    lit CDC + mémoire, plan technique (signatures = contrat)
    spawn ÉCLAIREUR pour technos sans fiche vault
    → plan dans vault/projets/<nom>/plan.md
@@ -75,5 +74,5 @@ feature/<nom>  →  dev  →  main
 - **Accès mémoire agents CLI** : hook session_start injecte index + lecture fiches à la demande + digest inline dans TOML subagents
 - **Éclaireur** : appelé à la demande par architecte ou codeur
 - **agent-desktop** : MCP stdio (tools desktop_*) + skill ~/.vibe/skills/agent-desktop/
-- **Orchestrateur** : agent principal qui spawne les subagents dans l'ordre
+- **Orchestration** : la SESSION principale orchestre (les subagents ne peuvent pas spawn d'autres subagents)
 - **/loop** : vigie CI (5 min) + rappel goût (2h)

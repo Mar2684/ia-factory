@@ -11,21 +11,25 @@ Ce repo contient le pattern installable de l'IA Factory. On y travaille avec les
 - Pas de secret dans le repo
 - **Une règle par ligne, explicite** : jamais d'implicite
 
-## Qui fait quoi (tableau récapitulatif)
+## Qui fait quoi
 
 | Étape | Qui | Comment |
 |---|---|---|
-| 1. Cadrage | **La session principale** (toi) | Conversation avec l'humain, maquette, F1..Fn, « cadré » |
-| 2-9. Orchestration | **Subagent `orchestrateur`** | Spawné par la session après « cadré » |
-| 2. Architecte | Subagent `architecte` | Spawné par l'orchestrateur |
-| 3. Code | Subagent `codeur` | Spawné par l'orchestrateur |
-| Éclaireur | Subagent `eclaireur` | Spawné à la demande par architecte ou codeur |
-| 4. Examen | Subagent `examinateur` | Spawné par l'orchestrateur |
-| 5. Vérif UX | Subagent `verificateur-ux` | Spawné par l'orchestrateur, utilise MCP `desktop_*` |
+| 1. Cadrage | **La session principale** | Conversation avec l'humain, maquette, F1..Fn, « cadré » |
+| 2. Architecte | Subagent `architecte` | Spawné par la session |
+| 3. Code | Subagent `codeur` | Spawné par la session |
+| Éclaireur | Subagent `eclaireur` | Spawné par la session quand un subagent bloque |
+| 4. Examen | Subagent `examinateur` | Spawné par la session |
+| 5. Vérif UX | Subagent `verificateur-ux` | Spawné par la session, MCP `desktop_*` |
 | 6. Goût | **L'humain** | Liste complète des retours |
-| 7. Fix | Subagent `retoucheur` | Spawné par l'orchestrateur si retours |
-| 8. Merge dev | Orchestrateur | Jamais main directement |
+| 7. Fix | Subagent `retoucheur` | Spawné par la session si retours |
+| 8. Merge dev | **La session** | Jamais main directement |
 | Release main | **L'humain** via `/factory-release vX.Y.Z` | main = déployé uniquement |
+
+## ⚠️ RÈGLE FONDAMENTALE
+
+**Les sous-agents ne peuvent pas spawn d'autres sous-agents.** La session principale orchestre tout. Ne spawn jamais un "orchestrateur".
+
 
 ## Structure
 
@@ -36,7 +40,6 @@ ia-factory/
 ├── install.ps1            ← niveau MACHINE (une fois) : skills + agents + MCP dans ~/.vibe/
 ├── nouveau-projet.ps1     ← niveau PROJET : crée un logiciel prêt à coder
 ├── agents/                ← 7 profils TOML subagents actifs
-│   ├── orchestrateur.toml ← pilote étapes 2-9
 │   ├── architecte.toml
 │   ├── codeur.toml
 │   ├── eclaireur.toml     ← à la demande
