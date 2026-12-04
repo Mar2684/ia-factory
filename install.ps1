@@ -82,9 +82,12 @@ args = ["mcp"]
     Write-Host "[OK] MCP agent-desktop deja configure" -ForegroundColor Green
 }
 
-# --- 5. PAS de hooks au niveau user ---
-# Les hooks factory vont dans chaque PROJET (.vibe/hooks.toml du projet), pas globalement.
-# Comme ca, seules les sessions dans un dossier projet ont les garde-fous factory.
+# --- 5. Hooks utilisateur ---
+$hooksDest = Join-Path $VIBE_HOME "hooks.toml"
+if (-not (Test-Path $hooksDest)) {
+    Copy-Item (Join-Path $SRC "hooks\hooks.toml") $hooksDest -Force
+    Write-Host "[OK] hooks.toml utilisateur copie" -ForegroundColor Green
+}
 
 Write-Host ""
 Write-Host "============================================" -ForegroundColor Cyan

@@ -7,8 +7,7 @@
 name = "factory-cadrage-gate"
 type = "pre_agent"
 match = "main"
-# PAS de strict=true : si python3 absent (PowerShell pur), fail-open (laisse passer) au lieu de bloquer faussement
-description = "BLOQUE /factory si aucun cadrage validé. fail-open si le check ne peut pas tourner."
+description = "Bloque /factory si aucun cadrage valide ('cadré') dans le vault du projet. Fail-open si python3 absent."
 command = """
 python3 -c "
 import json, sys, os, glob
@@ -17,7 +16,7 @@ prompt = data.get('prompt', '')
 cwd = data.get('cwd', '.')
 if '/factory' in prompt and '/cadrage' not in prompt:
     cwd_norm = cwd.replace(chr(92), '/')
-    if cwd_norm.startswith('C:/'):
+    if cwd_norm[:3].upper() == 'C:/':
         cwd_norm = '/mnt/c/' + cwd_norm[3:]
     nom = os.path.basename(os.path.normpath(cwd_norm))
     candidates = [
@@ -27,20 +26,52 @@ if '/factory' in prompt and '/cadrage' not in prompt:
     ]
     vault = next((v for v in candidates if os.path.isdir(v)), '')
     if vault:
-        cadrage_dir = os.path.join(vault, 'projets', nom, 'cadrage')
-        fichiers = glob.glob(os.path.join(cadrage_dir, 'v*.md')) if os.path.isdir(cadrage_dir) else []
+        d = os.path.join(vault, 'projets', nom, 'cadrage')
+        fichiers = glob.glob(os.path.join(d, 'v*.md')) if os.path.isdir(d) else []
         for f in fichiers:
             try:
-                content = open(f, encoding='utf-8', errors='ignore').read().lower()
-                if 'cadré' in content or 'cadrage validé' in content:
+                if 'cadré' in open(f, encoding='utf-8', errors='ignore').read().lower():
                     sys.exit(0)
             except: pass
-        print(json.dumps({'decision': 'deny', 'reason': f'CADRAGE OBLIGATOIRE: aucun cadrage valide trouve dans vault/projets/{nom}/cadrage/. Lance /cadrage <idee> d abord.'}))
+        print(json.dumps({'decision': 'deny', 'reason': 'CADRAGE OBLIGATOIRE: lance /cadrage <idee> d abord, attends le mot cadré, puis relance /factory.'}))
         sys.exit(0)
 sys.exit(0)
 "
 """
 
+
+[[hooks]]
+name = "factory-cadrage-gate"
+type = "pre_agent"
+match = "main"
+strict = true
+description = "BLOQUE /factory si aucun cadrage validé n'existe dans le vault pour ce projet. Le cadrage est OBLIGATOIRE avant tout code."
+command = """
+python3 -c "
+import json, sys, os, glob
+data = json.load(sys.stdin)
+prompt = data.get('prompt', '')
+cwd = data.get('cwd', '.')
+# Détecter si c'est un lancement /factory
+if '/factory' in prompt and '/cadrage' not in prompt:
+    nom = os.path.basename(os.path.normpath(cwd))
+    vault = '/mnt/c/Users/mariu/Documents/vault'
+    cadrage_dir = os.path.join(vault, 'projets', nom, 'cadrage')
+    fichiers = glob.glob(os.path.join(cadrage_dir, 'v*.md')) if os.path.isdir(cadrage_dir) else []
+    # Vérifier qu'un cadrage contient le mot 'cadré'
+    has_cadre = False
+    for f in fichiers:
+        try:
+            content = open(f, encoding='utf-8', errors='ignore').read().lower()
+            if 'cadré' in content or 'cadrage validé' in content:
+                has_cadre = True
+                break
+        except: pass
+    if not has_cadre:
+        print(json.dumps({'decision': 'deny', 'reason': f'CADRAGE OBLIGATOIRE avant /factory. Aucun cadrage validé trouvé dans vault/projets/{nom}/cadrage/. Pose d\\'abord les questions à l\\'humain, produis la maquette, numérote F1..Fn, attends le mot « cadré », sauvegarde dans le vault. ENSUITE seulement tu peux lancer /factory.'}))
+        sys.exit(0)
+"
+"""
 
 [[hooks]]
 name = "deny-dangerous-bash"
