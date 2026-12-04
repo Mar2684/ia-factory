@@ -73,7 +73,7 @@ if ($configContent -notmatch "agent-desktop") {
 [[mcp_servers]]
 name = "agent-desktop"
 transport = "stdio"
-command = '$env:APPDATA\npm\node_modules\agent-desktop\bin\agent-desktop-win32-x64.exe'
+command = "$env:APPDATA\npm\node_modules\agent-desktop\bin\agent-desktop-win32-x64.exe"
 args = ["mcp"]
 "@
     Add-Content -Path $configPath -Value $mcpBlock -Encoding UTF8
