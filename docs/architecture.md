@@ -5,12 +5,11 @@
 ```
 HUMAIN : idée
    ↓
-① CADRAGE — fait par la SESSION PRINCIPALE (pas un subagent, car seul l'humain parle à la session)
-   discute, maquette HTML, F1..Fn numérotés, CDC complet
-   validation par « cadré » → vault/projets/<nom>/cadrage/v<n>.md
-   puis la session SPAWN le profil "orchestrateur" avec le CDC validé
-   ↓
-② ARCHITECTE (spawné par l'orchestrateur)
+① CADRAGE — fait par la SESSION PRINCIPALE (elle seule parle à l'humain)
+   discute, maquette HTML, F1..Fn, CDC complet, « cadré »
+   → vault/projets/<nom>/cadrage/v<n>.md
+   ↓ la SESSION spawn directement chaque subagent dans l'ordre
+② ARCHITECTE (spawné par la session)
    lit CDC + mémoire, plan technique (signatures = contrat)
    spawn ÉCLAIREUR pour technos sans fiche vault
    → plan dans vault/projets/<nom>/plan.md
@@ -25,7 +24,8 @@ HUMAIN : idée
    verdict PASS/FAIL avec preuves
    ↓
 ⑤ VÉRIFICATEUR UX (profil verificateur-ux)
-   agent-desktop (MCP desktop_*) lance l'app réelle
+   build Tauri release OBLIGATOIRE, exe lancé via agent-desktop (MCP desktop_*)
+   teste l'app réelle, PAS le serveur dev
    snapshot → click → mesure → compare maquette
    verdict bloquant sur le mesurable
    ↓
@@ -51,7 +51,7 @@ HUMAIN : idée
 7. Mono-chantier
 8. Humain aux 3 portes (cadrage, goût, merge)
 9. Économie par la structure, pas le modèle
-10. /loop = vigie + rappel (/factory-loop)
+10. /loop = UNIQUEMENT rappel goût (2h). PAS de vigie CI auto (interrompt les subagents)
 11. agent-desktop pour la vérif UX réelle
 12. Multi-projets : un dossier par projet, vault partagé
 13. Garde-fous en dur (hooks pre_tool)
@@ -74,6 +74,7 @@ feature/<nom>  →  dev  →  main
 - **Mémoire** : vault séparé partagé (`~/Documents/vault/`), pas dans le repo projet
 - **Accès mémoire agents CLI** : hook session_start injecte index + lecture fiches à la demande + digest inline dans TOML subagents
 - **Éclaireur** : appelé à la demande par architecte ou codeur
-- **agent-desktop** : MCP stdio (tools desktop_*) + skill ~/.vibe/skills/agent-desktop/
-- **Orchestrateur** : agent principal qui spawne les subagents dans l'ordre
-- **/loop** : vigie CI (5 min) + rappel goût (2h)
+- **agent-desktop** : MCP stdio (tools desktop_* hérités par les subagents) + digest INLINE dans le TOML (les subagents ne chargent PAS les skills)
+- **Vérif UX** : teste le BUILD TAURI (exe release), pas seulement le dev server
+- **Orchestration** : la SESSION principale orchestre (les subagents ne peuvent pas spawn d'autres subagents)
+- **/loop** : rappel goût uniquement (2h). JAMAIS de vigie CI auto — les loops se déclenchent quand la session est idle, même pendant un subagent

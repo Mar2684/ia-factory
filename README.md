@@ -69,21 +69,19 @@ feature/<nom>  →  dev  →  main
               test install
 ```
 
-## 🤖 Les 7 agents subagents (profils TOML dans `agents/`)
+## 🤖 Les 6 subagents (la session principale EST l'orchestrateur)
 
-> Le **cadrage** n'est PAS un subagent : il est fait par la session principale (seule capable de parler à l'humain).
+> Les sous-agents ne peuvent pas spawn d'autres sous-agents. La session orchestre tout.
 
 | Profil | Rôle | Spawné par |
 |---|---|---|
-| `orchestrateur` | Pilote les étapes 2-9 | la session (après « cadré ») |
-| `architecte` | Plan technique (signatures = contrat) | l'orchestrateur |
-| `codeur` | Une grosse passe sur `feature/*`, CI verte | l'orchestrateur |
-| `eclaireur` | Teste une techno, fiche preuve dans le vault | architecte ou codeur (à la demande) |
-| `examinateur` | Revue indépendante, verdict PASS/FAIL | l'orchestrateur |
-| `verificateur-ux` | agent-desktop (75 tools MCP) teste l'app réelle | l'orchestrateur |
-| `retoucheur` | Voie rapide : 1 fix avec preuve | l'orchestrateur |
+| `architecte` | Plan technique | la session |
+| `codeur` | Grosse passe sur `feature/*` | la session |
+| `eclaireur` | Teste une techno, fiche vault | la session (à la demande) |
+| `examinateur` | Revue PASS/FAIL | la session |
+| `verificateur-ux` | agent-desktop teste l'app | la session |
+| `retoucheur` | 1 fix avec preuve | la session |
 
-Tous en `mistral-large-4`. L'économie vient de la structure (sessions neuves, mono-chantier, grosse passe), pas du modèle.
 
 ## 🧠 Mémoire (vault LLM Wiki)
 
@@ -100,10 +98,12 @@ vault/
 
 Règles : liens `[[...]]` systématiques, jamais de réécriture en bloc, zéro secret, ingest complet à chaque écriture.
 
-## 🔁 Les /loop (tournent en fond pendant une mission)
+## 🔁 Les /loop
 
-- **Vigie** : toutes les 5 min → vérifie CI, stagnation, anomalies → escalade
-- **Rappel goût** : toutes les 2h → notifie que le goût humain est en attente
+> ⚠️ **Ne JAMAIS lancer de vigie CI en loop automatique** : les loops se déclenchent quand la session est idle, y compris pendant qu'un subagent code → la loop interrompt le codeur. La CI GitHub Actions finale suffit.
+
+- **Rappel goût** (seul recommandé) : toutes les 2h, notifie que le goût humain est en attente — uniquement en phase de goût
+
 
 ## 🔒 Garde-fous (hooks durs dans `.vibe/hooks.toml`)
 
