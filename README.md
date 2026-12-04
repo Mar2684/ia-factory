@@ -1,1 +1,140 @@
-{"content":"# 🏭 IA Factory\n\n> Une software factory dans **Vibe CLI** — boucle réfléchie de 9 étapes, 8 agents spécialisés Mistral, mémoire LLM Wiki partagée, vérification UX réelle via agent-desktop.\n\n[![GitHub](https://img.shields.io/badge/GitHub-Mar2684%2Fia--factory-black?logo=github)](https://github.com/Mar2684/ia-factory)\n[![Branches](https://img.shields.io/badge/branches-main%20%7C%20dev-blue)]()\n\n---\n\n## 🎯 Le concept\n\nUne idée de logiciel → une boucle orchestrée d'agents Mistral → un livrable testé, goûté, mergé manuellement.\n\n```\nidée → ①cadrage → ②architecte → ③codeur → ④examinateur → ⑤vérif UX → ⑥goût humain → ⑦fix → ⑧merge dev → ⑨rapport\n              ↓ éclaireur (à la demande)\n         mémoire vault (apprend de chaque mission, partagé entre tous les projets)\n```\n\n## 🚀 Installation rapide\n\n### 1. Machine (une seule fois)\n\n```powershell\ngit clone https://github.com/Mar2684/ia-factory.git $env:USERPROFILE\\ia-factory\ncd $env:USERPROFILE\\ia-factory\n.\\install.ps1          # installe skills + agents + MCP agent-desktop dans ~/.vibe/\n# puis dans Vibe CLI : /reload\n```\n\n**Prérequis** : `npm install -g agent-desktop` (binaire Windows pour la vérif UX).\n\n### 2. Nouveau projet (à chaque logiciel)\n\n```powershell\ncd $env:USERPROFILE\\ia-factory\n.\\nouveau-projet.ps1 -Nom \"mon-app\" -GitHub \"Mar2684/mon-app\"\n```\n\nÇa crée automatiquement : dossier + structure, `AGENTS.md`, `.vibe/hooks.toml`, git (main+dev), hub dans le vault mémoire, premier commit.\n\n### 3. Lancer une mission\n\n```bash\ncd $env:USERPROFILE\\Documents\\Projets\\mon-app\n# dans Vibe CLI :\n/factory Je veux une app qui fait X\n```\n\n---\n\n## 📋 Commandes disponibles\n\n| Commande | Rôle |\n|---|---|\n| `/factory <idée>` | Lance la boucle complète (9 étapes) |\n| `/factory-status` | État de la mission en cours |\n| `/factory-loop` | Configure vigie CI (5 min) + rappel goût (2h) |\n| `/factory-release v1.2.3` | Merge dev → main avec tag (main = déployé uniquement) |\n| `/lire-memoire <sujet>` | Lit le vault : index d'abord, fiches ciblées uniquement |\n| `/ecrire-memoire <type> <contenu>` | Écrit dans le vault (ingest complet : note + index + log + liens) |\n\n## 🌿 Workflow Git\n\n```\nfeature/<nom>  →  dev  →  main\n   codeur         merge    /factory-release vX.Y.Z (tag + push)\n                  ↑        main = déployé/actif UNIQUEMENT\n              test install\n```\n\n## 🤖 Les 8 agents (profils TOML dans `agents/`)\n\n| Profil | Rôle |\n|---|---|\n| `orchestrateur` | Enchaîne les 9 étapes, spawne les subagents |\n| `cadrage` | CDC complet + maquettes HTML + F1..Fn + « cadré » |\n| `architecte` | Plan technique (signatures = contrat), spawn éclaireur si besoin |\n| `eclaireur` | Teste une techno inconnue, fiche preuve dans le vault (à la demande) |\n| `codeur` | Une grosse passe sur `feature/*`, CI verte, auto-test |\n| `examinateur` | Revue indépendante, capteurs exécutés, verdict PASS/FAIL |\n| `verificateur-ux` | agent-desktop (75 tools MCP) teste l'app réelle sur le PC |\n| `retoucheur` | Voie rapide : 1 fix avec cahier de correction + preuve |\n\nTous en `mistral-large-4`. L'économie vient de la structure (sessions neuves, mono-chantier, grosse passe), pas du modèle.\n\n## 🧠 Mémoire (vault LLM Wiki)\n\nVault partagé dans `~/Documents/vault/` :\n\n```\nvault/\n├── index.md              ← ≤ 80 lignes, lu EN PREMIER (injecté auto par hook)\n├── log.md                ← append-only, format ## [date] op | titre\n├── connaissances/        ← fiches à preuve (problème/preuve/solution)\n├── projets/<nom>/        ← hub par projet + cadrage/ + etat.md\n└── _gabarits/            ← templates\n```\n\nRègles : liens `[[...]]` systématiques, jamais de réécriture en bloc, zéro secret, ingest complet à chaque écriture.\n\n## 🔁 Les /loop (tournent en fond pendant une mission)\n\n- **Vigie** : toutes les 5 min → vérifie CI, stagnation, anomalies → escalade\n- **Rappel goût** : toutes les 2h → notifie que le goût humain est en attente\n\n## 🔒 Garde-fous (hooks durs dans `.vibe/hooks.toml`)\n\n- `deny-dangerous-bash` : bloque `rm -rf`, `git push --force`, `git reset --hard`\n- `secret-scan` : bloque les clés API dans le code\n- `commit-before-mission` : worktree propre obligatoire avant mission\n- `inject-vault-index` : injecte `vault/index.md` dans le contexte au démarrage\n\n## 📁 Structure du repo\n\n```\nia-factory/\n├── install.ps1            ← niveau machine (skills + agents + MCP)\n├── nouveau-projet.ps1     ← niveau projet (crée un logiciel prêt à coder)\n├── agents/                ← 8 profils TOML subagents\n├── skills/                ← 6 commandes slash Vibe\n├── hooks/hooks.toml       ← garde-fous copiés dans chaque projet\n├── templates/AGENTS.md    ← template copié dans chaque projet\n└── docs/\n    ├── architecture.md    ← CDC de la factory\n    └── bilan-complet.md   ← 27 leçons apprises (12/11 → 1/12/2026)\n```\n\n## 📚 Docs\n\n- [Architecture détaillée](docs/architecture.md) — la boucle en 9 étapes, les choix validés\n- [Bilan complet](docs/bilan-complet.md) — 3 ères, 27 leçons, tous les échecs et succès\n\n## 🤝 Contribuer\n\nFork, clone, expérimente, PR sur `dev`. `main` = releases uniquement.\n\n---\n\n*Construit avec Mistral Vibe CLI + agents Mistral Large 4 + agent-desktop MCP*\n","file_size_bytes":5425,"lines_read":140,"next_offset":null,"offset":0,"path":"/mnt/c/Users/mariu/Documents/Projets/IA Factory/ia-factory/README.md","returned_bytes":5425,"total_lines":140,"was_truncated":false}
+# 🏭 IA Factory
+
+> Une software factory dans **Vibe CLI** — boucle réfléchie de 9 étapes, 8 agents spécialisés Mistral, mémoire LLM Wiki partagée, vérification UX réelle via agent-desktop.
+
+[![GitHub](https://img.shields.io/badge/GitHub-Mar2684%2Fia--factory-black?logo=github)](https://github.com/Mar2684/ia-factory)
+[![Branches](https://img.shields.io/badge/branches-main%20%7C%20dev-blue)]()
+
+---
+
+## 🎯 Le concept
+
+Une idée de logiciel → une boucle orchestrée d'agents Mistral → un livrable testé, goûté, mergé manuellement.
+
+```
+idée → ①cadrage → ②architecte → ③codeur → ④examinateur → ⑤vérif UX → ⑥goût humain → ⑦fix → ⑧merge dev → ⑨rapport
+              ↓ éclaireur (à la demande)
+         mémoire vault (apprend de chaque mission, partagé entre tous les projets)
+```
+
+## 🚀 Installation rapide
+
+### 1. Machine (une seule fois)
+
+```powershell
+git clone https://github.com/Mar2684/ia-factory.git $env:USERPROFILE\ia-factory
+cd $env:USERPROFILE\ia-factory
+.\install.ps1          # installe skills + agents + MCP agent-desktop dans ~/.vibe/
+# puis dans Vibe CLI : /reload
+```
+
+**Prérequis** : `npm install -g agent-desktop` (binaire Windows pour la vérif UX).
+
+### 2. Nouveau projet (à chaque logiciel)
+
+```powershell
+cd $env:USERPROFILE\ia-factory
+.\nouveau-projet.ps1 -Nom "mon-app" -GitHub "Mar2684/mon-app"
+```
+
+Ça crée automatiquement : dossier + structure, `AGENTS.md`, `.vibe/hooks.toml`, git (main+dev), hub dans le vault mémoire, premier commit.
+
+### 3. Lancer une mission
+
+```bash
+cd $env:USERPROFILE\Documents\Projets\mon-app
+# dans Vibe CLI :
+/factory Je veux une app qui fait X
+```
+
+---
+
+## 📋 Commandes disponibles
+
+| Commande | Rôle |
+|---|---|
+| `/factory <idée>` | Lance la boucle complète (9 étapes) |
+| `/factory-status` | État de la mission en cours |
+| `/factory-loop` | Configure vigie CI (5 min) + rappel goût (2h) |
+| `/factory-release v1.2.3` | Merge dev → main avec tag (main = déployé uniquement) |
+| `/lire-memoire <sujet>` | Lit le vault : index d'abord, fiches ciblées uniquement |
+| `/ecrire-memoire <type> <contenu>` | Écrit dans le vault (ingest complet : note + index + log + liens) |
+
+## 🌿 Workflow Git
+
+```
+feature/<nom>  →  dev  →  main
+   codeur         merge    /factory-release vX.Y.Z (tag + push)
+                  ↑        main = déployé/actif UNIQUEMENT
+              test install
+```
+
+## 🤖 Les 8 agents (profils TOML dans `agents/`)
+
+| Profil | Rôle |
+|---|---|
+| `orchestrateur` | Enchaîne les 9 étapes, spawne les subagents |
+| `cadrage` | CDC complet + maquettes HTML + F1..Fn + « cadré » |
+| `architecte` | Plan technique (signatures = contrat), spawn éclaireur si besoin |
+| `eclaireur` | Teste une techno inconnue, fiche preuve dans le vault (à la demande) |
+| `codeur` | Une grosse passe sur `feature/*`, CI verte, auto-test |
+| `examinateur` | Revue indépendante, capteurs exécutés, verdict PASS/FAIL |
+| `verificateur-ux` | agent-desktop (75 tools MCP) teste l'app réelle sur le PC |
+| `retoucheur` | Voie rapide : 1 fix avec cahier de correction + preuve |
+
+Tous en `mistral-large-4`. L'économie vient de la structure (sessions neuves, mono-chantier, grosse passe), pas du modèle.
+
+## 🧠 Mémoire (vault LLM Wiki)
+
+Vault partagé dans `~/Documents/vault/` :
+
+```
+vault/
+├── index.md              ← ≤ 80 lignes, lu EN PREMIER (injecté auto par hook)
+├── log.md                ← append-only, format ## [date] op | titre
+├── connaissances/        ← fiches à preuve (problème/preuve/solution)
+├── projets/<nom>/        ← hub par projet + cadrage/ + etat.md
+└── _gabarits/            ← templates
+```
+
+Règles : liens `[[...]]` systématiques, jamais de réécriture en bloc, zéro secret, ingest complet à chaque écriture.
+
+## 🔁 Les /loop (tournent en fond pendant une mission)
+
+- **Vigie** : toutes les 5 min → vérifie CI, stagnation, anomalies → escalade
+- **Rappel goût** : toutes les 2h → notifie que le goût humain est en attente
+
+## 🔒 Garde-fous (hooks durs dans `.vibe/hooks.toml`)
+
+- `deny-dangerous-bash` : bloque `rm -rf`, `git push --force`, `git reset --hard`
+- `secret-scan` : bloque les clés API dans le code
+- `commit-before-mission` : worktree propre obligatoire avant mission
+- `inject-vault-index` : injecte `vault/index.md` dans le contexte au démarrage
+
+## 📁 Structure du repo
+
+```
+ia-factory/
+├── install.ps1            ← niveau machine (skills + agents + MCP)
+├── nouveau-projet.ps1     ← niveau projet (crée un logiciel prêt à coder)
+├── agents/                ← 8 profils TOML subagents
+├── skills/                ← 6 commandes slash Vibe
+├── hooks/hooks.toml       ← garde-fous copiés dans chaque projet
+├── templates/AGENTS.md    ← template copié dans chaque projet
+└── docs/
+    ├── architecture.md    ← CDC de la factory
+    └── bilan-complet.md   ← 27 leçons apprises (12/11 → 1/12/2026)
+```
+
+## 📚 Docs
+
+- [Architecture détaillée](docs/architecture.md) — la boucle en 9 étapes, les choix validés
+- [Bilan complet](docs/bilan-complet.md) — 3 ères, 27 leçons, tous les échecs et succès
+
+## 🤝 Contribuer
+
+Fork, clone, expérimente, PR sur `dev`. `main` = releases uniquement.
+
+---
+
+*Construit avec Mistral Vibe CLI + agents Mistral Large 4 + agent-desktop MCP*
