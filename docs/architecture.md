@@ -71,6 +71,9 @@ feature/<nom>  →  dev  →  main
 
 ## Choix validés
 
+- **AGENTS.md à la racine de chaque projet = orchestrateur** : chargé auto dans chaque session Vibe du projet. Mistral Desktop = questions rapides, CLI = missions factory.
+- **Skill /factory = simple déclencheur** qui pointe vers AGENTS.md
+
 - **Mémoire** : vault séparé partagé (`~/Documents/vault/`), pas dans le repo projet
 - **Accès mémoire agents CLI** : hook session_start injecte index + lecture fiches à la demande + digest inline dans TOML subagents
 - **Éclaireur** : appelé à la demande par architecte ou codeur
