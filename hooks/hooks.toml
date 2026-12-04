@@ -3,7 +3,6 @@
 
 # ── GARDE-FOUS ──────────────────────────────────────────────
 
-
 [[hooks]]
 name = "factory-cadrage-gate"
 type = "pre_agent"
