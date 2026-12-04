@@ -3,42 +3,6 @@
 
 # ── GARDE-FOUS ──────────────────────────────────────────────
 
-[[hooks]]
-name = "factory-cadrage-gate"
-type = "pre_agent"
-match = "main"
-description = "Bloque /factory si aucun cadrage valide ('cadré') dans le vault du projet. Fail-open si python3 absent."
-command = """
-python3 -c "
-import json, sys, os, glob
-data = json.load(sys.stdin)
-prompt = data.get('prompt', '')
-cwd = data.get('cwd', '.')
-if '/factory' in prompt and '/cadrage' not in prompt:
-    cwd_norm = cwd.replace(chr(92), '/')
-    if cwd_norm[:3].upper() == 'C:/':
-        cwd_norm = '/mnt/c/' + cwd_norm[3:]
-    nom = os.path.basename(os.path.normpath(cwd_norm))
-    candidates = [
-        '/mnt/c/Users/mariu/Documents/vault',
-        os.path.expanduser('~/Documents/vault'),
-        os.path.join(os.environ.get('USERPROFILE', ''), 'Documents', 'vault'),
-    ]
-    vault = next((v for v in candidates if os.path.isdir(v)), '')
-    if vault:
-        d = os.path.join(vault, 'projets', nom, 'cadrage')
-        fichiers = glob.glob(os.path.join(d, 'v*.md')) if os.path.isdir(d) else []
-        for f in fichiers:
-            try:
-                if 'cadré' in open(f, encoding='utf-8', errors='ignore').read().lower():
-                    sys.exit(0)
-            except: pass
-        print(json.dumps({'decision': 'deny', 'reason': 'CADRAGE OBLIGATOIRE: lance /cadrage <idee> d abord, attends le mot cadré, puis relance /factory.'}))
-        sys.exit(0)
-sys.exit(0)
-"
-"""
-
 
 [[hooks]]
 name = "factory-cadrage-gate"
