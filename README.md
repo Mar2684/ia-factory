@@ -9,7 +9,9 @@
 
 ## 🎯 Le concept
 
-Une idée de logiciel → une boucle orchestrée d'agents Mistral → un livrable testé, goûté, mergé manuellement.
+Une idée → **AGENTS.md à la racine du projet** fait de chaque session Vibe un **orchestrateur** → boucle de 9 étapes → livrable testé, goûté, mergé manuellement.
+
+Mistral Desktop = questions rapides. Vibe CLI dans le projet = missions factory (AGENTS.md guide automatiquement).
 
 ```
 idée → ①cadrage (TOI, la session) → spawn ②orchestrateur → ③codeur → ④examinateur → ⑤vérif UX → ⑥goût humain → ⑦fix → ⑧merge dev → ⑨rapport

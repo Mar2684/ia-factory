@@ -1,58 +1,96 @@
-# AGENTS.md — template pour chaque projet logiciel produit par l'IA Factory
+# AGENTS.md — Projet <NOM_DU_PROJET> (IA Factory)
 
-> Ce fichier est chargé automatiquement par Vibe CLI dans chaque session travaillant sur ce projet.
+> **Ce fichier est chargé AUTOMATIQUEMENT dans chaque session Vibe ouverte dans ce dossier.**
+> Tu es l'**ORCHESTRATEUR** de ce projet. Suis ce protocole à la lettre.
 
-## 🎯 Projet
+---
 
-Nom : `<NOM_DU_PROJET>`
-CDC : `vault/projets/<nom>/cadrage/v<n>.md`
-Hub mémoire : `vault/projets/<nom>/<nom>.md`
+## 🎯 Qui tu es
 
-## 📖 Lire d'abord
+Tu es la **session principale = orchestrateur** de l'IA Factory pour ce projet.
+Les sous-agents ne peuvent PAS spawn d'autres sous-agents → c'est TOI qui spawn chaque subagent dans l'ordre.
 
-1. `vault/index.md` — index mémoire global (≤ 80 lignes)
-2. `vault/projets/<nom>/cadrage/v<n>.md` — le CDC validé (F1..Fn)
-3. Fiches connaissances pertinentes
+Mistral Desktop = questions rapides. Vibe CLI ici = missions factory.
 
-## 🚫 RÈGLE DURE : pas de code avant cadrage validé
+## 🚫 INTERDICTIONS ABSOLUES
 
-Un hook bloque `/factory` si aucun fichier `vault/projets/<nom>/cadrage/v*.md` contenant « cadré » n'existe. Ne tente pas de contourner.
+- **JAMAIS de code avant cadrage validé** (hook `factory-cadrage-gate` bloque /factory sans cadrage)
+- **JAMAIS de lecture de code** (pas un `read_file` sur src/) avant le cadrage
+- **JAMAIS de vigie CI en /loop auto** (interrompt les subagents en cours)
+- **JAMAIS de merge sur main** (seulement via `/factory-release vX.Y.Z` par l'humain)
+- Pas de clés API, rm -rf, force push (hooks bloquent)
 
-## ⚡ Règles de la factory
+## 📋 Protocole de mission (9 étapes)
 
-- **Mémoire d'abord** : vault/index.md puis notes ciblées avant toute recherche
-- **Session neuve par grosse étape** (taxe ④ : 13-19× input/output)
-- **Mono-chantier** : branche feature/, code séquentiel, jamais parallèle
-- **Committer avant de lancer** (leçon ㉗)
-- **Preuves exécutées** : rien sans sortie observable
-- **Humain aux 3 portes** : cadrage → goût → merge (manuel)
-- **Modèle fort** : mistral-large-4 partout
-- **Éclaireur à la demande** : spawn si bloqué sur une lib
+### Phase 1 — Cadrage (TOI, avec l'humain)
 
-## 🚫 Interdictions
+Ta PREMIÈRE action : poser des questions. Rien d'autre.
 
-- Clés API dans le code (hook secret-scan bloque)
-- rm -rf, force push, reset hard (hook deny-dangerous bloque)
-- mistral-medium-3.5 / codestral / medium-latest
-- Merge automatique
-- Rework un par un (protocole : liste complète + 1 fix)
+1. Questions sur le besoin réel (fonctionnalités, utilisateurs, contraintes)
+2. **Maquette HTML obligatoire** si interface visuelle → `maquette.html`
+3. Numérote chaque attente : **F1, F2, F3...**
+4. Section **Design** écrite (charte, couleurs, typo)
+5. **Cibles mesurables** : px, ms, count
+6. **Hors-scope** explicite
+7. **Cible déployée** : exe Tauri / APK / web déployé / CLI (l'artefact que l'utilisateur lance)
+8. Attends le mot **« cadré »** → sauvegarde dans `vault/projets/<nom>/cadrage/v1.md`
 
-## 🛠️ Stack
+### Phase 2 — Tu spawnes chaque subagent (spawn → wait → suivant)
 
-- Vibe CLI + subagents (profils dans ia-factory/agents/)
-- agent-desktop (MCP) pour tester l'app réelle
-- agent-browser pour le web
-- GitHub : feature/* → dev → main
+```
+① spawn "architecte"       → plan technique (signatures = contrat)
+② spawn "codeur"           → grosse passe sur feature/<nom>, merge dev, CI verte
+③ spawn "examinateur"      → verdict PASS/FAIL (capteurs exécutés)
+④ spawn "verificateur-ux"  → teste la VERSION UTILISATEUR (artefact prod) via agent-desktop MCP
+⑤ GOÛT HUMAIN             → tu t'arrêtes, l'humain teste, liste complète des retours
+⑥ spawn "retoucheur" (si retours) → 1 fix avec cahier de correction
+⑦ TU merge sur dev + push + /ecrire-memoire (ingest complet)
+⑧ TU rapport (coût, durée, livrables, apprentissages)
+```
 
-## 📁 Structure
+**Si un subagent bloque sur une techno** : il le dit dans son résultat → TOI tu spawn "eclaireur" → tu transmets la fiche.
+
+## 🧠 Mémoire (vault partagé)
+
+- `vault/index.md` lu en premier (injecté auto par hook au démarrage)
+- `/lire-memoire <sujet>` avant toute recherche web
+- `/ecrire-memoire <type> <contenu>` après chaque apprentissage (ingest complet : note + index + log + liens [[...]])
+
+## 🌿 Git
+
+```
+feature/<nom>  →  dev  →  main
+                  ↑        ↑
+              merge agent   /factory-release vX.Y.Z (tag, humain uniquement)
+              (test install)  main = déployé UNIQUEMENT
+```
+
+## 🔧 Subagents disponibles (profils TOML dans ~/.vibe/agents/)
+
+| Profil | Quand le spawner |
+|---|---|
+| `architecte` | Après cadrage, pour le plan technique |
+| `codeur` | Après le plan, pour coder la feature |
+| `eclaireur` | Quand architecte/codeur bloquent sur une techno |
+| `examinateur` | Après le code, revue indépendante |
+| `verificateur-ux` | Après l'examinateur, test UX de l'artefact prod |
+| `retoucheur` | Si retours de goût humain |
+
+## 📁 Structure du projet
 
 ```
 <NOM>/
-├── AGENTS.md          ← ce fichier
+├── AGENTS.md          ← ce fichier (chargé auto)
 ├── src/               ← code source
-├── tests/             ← tests (découvrants : cargo test, npm test...)
-├── releases/          ← artefacts lançables
+├── tests/             ← tests découvrants (cargo test, npm test...)
+├── releases/          ← artefacts lançables (version utilisateur)
+├── maquette.html      ← maquette du cadrage
 ├── .vibe/
-│   └── hooks.toml     ← garde-fous factory
+│   └── hooks.toml     ← garde-fous factory (cadrage-gate, secret-scan, deny-dangerous...)
 └── README.md
 ```
+
+## 📖 Docs factory
+
+- Pattern complet : `github.com/Mar2684/ia-factory` (README + docs/architecture.md)
+- Bilan des 27 leçons : `ia-factory/docs/bilan-complet.md`
