@@ -18,7 +18,13 @@ cwd = data.get('cwd', '.')
 # Détecter si c'est un lancement /factory
 if '/factory' in prompt and '/cadrage' not in prompt:
     nom = os.path.basename(os.path.normpath(cwd))
-    vault = '/mnt/c/Users/mariu/Documents/vault'
+    # Detecter le vault: WSL (/mnt/c/...) ou Windows natif (~/Documents ou C:/Users)
+    candidates = [
+        '/mnt/c/Users/mariu/Documents/vault',           # WSL
+        os.path.expanduser('~/Documents/vault'),          # Linux natif
+        os.path.join(os.environ.get('USERPROFILE', ''), 'Documents', 'vault'),  # Windows
+    ]
+    vault = next((v for v in candidates if os.path.isdir(v)), candidates[0])
     cadrage_dir = os.path.join(vault, 'projets', nom, 'cadrage')
     fichiers = glob.glob(os.path.join(cadrage_dir, 'v*.md')) if os.path.isdir(cadrage_dir) else []
     # Vérifier qu'un cadrage contient le mot 'cadré'
@@ -105,7 +111,12 @@ command = """
 python3 -c "
 import json, sys, os
 data = json.load(sys.stdin)
-vault = '/mnt/c/Users/mariu/Documents/vault/index.md'
+    candidates = [
+        '/mnt/c/Users/mariu/Documents/vault/index.md',
+        os.path.expanduser('~/Documents/vault/index.md'),
+        os.path.join(os.environ.get('USERPROFILE', ''), 'Documents', 'vault', 'index.md'),
+    ]
+    vault = next((v for v in candidates if os.path.exists(v)), candidates[0])
 if os.path.exists(vault):
     with open(vault) as f:
         content = f.read()[:3000]
