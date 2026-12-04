@@ -9,19 +9,29 @@ allowed-tools: bash read_file write_file edit agents_spawn
 
 Usage : `/factory <description du logiciel voulu>`
 
+## 🚫 INTERDICTION ABSOLUE
+
+- **NE LIS PAS LE CODE** avant d'avoir fait le cadrage. Pas un seul `read_file` sur src/ avant « cadré ».
+- **NE CODE RIEN** toi-même. Ta seule rôle est d'orchestrer : cadrage → spawn subagents.
+- **NE LANCE PAS** de sous-agent avant le cadrage validé.
+
 ## ⚠️ TU ES L'ORCHESTRATEUR (la session principale)
 
 Les sous-agents ne peuvent PAS spawn d'autres sous-agents. Donc ne spawn JAMAIS un "orchestrateur" — c'est TOI qui pilotes toute la mission.
 
-## Phase 1 — Cadrage (TOI, en parlant à l'humain)
+## Phase 1 — Cadrage (TOI, en parlant à l'humain) — OBLIGATOIRE
 
-1. **Pose des questions** pour comprendre le besoin réel
+**Ta PREMIÈRE action après /factory : poser des questions à l'humain. Rien d'autre.**
+
+1. **Pose des questions** pour comprendre le besoin réel (fonctionnalités, utilisateurs, contraintes)
 2. **Maquette HTML obligatoire** si interface visuelle → `maquette.html`
 3. **Numérote** : F1, F2, F3...
 4. **Design** écrit (charte, couleurs, typo)
 5. **Cibles mesurables** : px, ms, count
 6. **Hors-scope** explicite
-7. **Attends « cadré »** → sauvegarde dans `vault/projets/<nom>/cadrage/v1.md`
+7. **Attends « cadré »** de l'humain → sauvegarde dans `vault/projets/<nom>/cadrage/v1.md`
+
+> Un hook dur bloque /factory si aucun cadrage validé n'existe. Ne tente pas de contourner.
 
 ## Phase 2 — Tu spawnes chaque subagent dans l'ordre
 

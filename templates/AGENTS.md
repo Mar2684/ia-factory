@@ -14,6 +14,10 @@ Hub mémoire : `vault/projets/<nom>/<nom>.md`
 2. `vault/projets/<nom>/cadrage/v<n>.md` — le CDC validé (F1..Fn)
 3. Fiches connaissances pertinentes
 
+## 🚫 RÈGLE DURE : pas de code avant cadrage validé
+
+Un hook bloque `/factory` si aucun fichier `vault/projets/<nom>/cadrage/v*.md` contenant « cadré » n'existe. Ne tente pas de contourner.
+
 ## ⚡ Règles de la factory
 
 - **Mémoire d'abord** : vault/index.md puis notes ciblées avant toute recherche

@@ -4,6 +4,39 @@
 # ── GARDE-FOUS ──────────────────────────────────────────────
 
 [[hooks]]
+name = "factory-cadrage-gate"
+type = "pre_agent"
+match = "main"
+strict = true
+description = "BLOQUE /factory si aucun cadrage validé n'existe dans le vault pour ce projet. Le cadrage est OBLIGATOIRE avant tout code."
+command = """
+python3 -c "
+import json, sys, os, glob
+data = json.load(sys.stdin)
+prompt = data.get('prompt', '')
+cwd = data.get('cwd', '.')
+# Détecter si c'est un lancement /factory
+if '/factory' in prompt:
+    nom = os.path.basename(os.path.normpath(cwd))
+    vault = '/mnt/c/Users/mariu/Documents/vault'
+    cadrage_dir = os.path.join(vault, 'projets', nom, 'cadrage')
+    fichiers = glob.glob(os.path.join(cadrage_dir, 'v*.md')) if os.path.isdir(cadrage_dir) else []
+    # Vérifier qu'un cadrage contient le mot 'cadré'
+    has_cadre = False
+    for f in fichiers:
+        try:
+            content = open(f, encoding='utf-8', errors='ignore').read().lower()
+            if 'cadré' in content or 'cadrage validé' in content:
+                has_cadre = True
+                break
+        except: pass
+    if not has_cadre:
+        print(json.dumps({'decision': 'deny', 'reason': f'CADRAGE OBLIGATOIRE avant /factory. Aucun cadrage validé trouvé dans vault/projets/{nom}/cadrage/. Pose d\\'abord les questions à l\\'humain, produis la maquette, numérote F1..Fn, attends le mot « cadré », sauvegarde dans le vault. ENSUITE seulement tu peux lancer /factory.'}))
+        sys.exit(0)
+"
+"""
+
+[[hooks]]
 name = "deny-dangerous-bash"
 type = "pre_tool"
 match = "re:bash|process_start|git_bash"
