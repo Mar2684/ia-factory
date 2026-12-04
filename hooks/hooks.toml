@@ -7,44 +7,40 @@
 name = "factory-cadrage-gate"
 type = "pre_agent"
 match = "main"
-strict = true
-description = "BLOQUE /factory si aucun cadrage validé n'existe dans le vault pour ce projet. Le cadrage est OBLIGATOIRE avant tout code."
+# PAS de strict=true : si python3 absent (PowerShell pur), fail-open (laisse passer) au lieu de bloquer faussement
+description = "BLOQUE /factory si aucun cadrage validé. fail-open si le check ne peut pas tourner."
 command = """
 python3 -c "
 import json, sys, os, glob
 data = json.load(sys.stdin)
 prompt = data.get('prompt', '')
 cwd = data.get('cwd', '.')
-# Détecter si c'est un lancement /factory
 if '/factory' in prompt and '/cadrage' not in prompt:
-    # Normaliser: convertir \ en / et C:/ en /mnt/c/ (WSL)
-    cwd_norm = cwd.replace('\\', '/')
+    cwd_norm = cwd.replace(chr(92), '/')
     if cwd_norm.startswith('C:/'):
         cwd_norm = '/mnt/c/' + cwd_norm[3:]
     nom = os.path.basename(os.path.normpath(cwd_norm))
-    # Detecter le vault: WSL (/mnt/c/...) ou Windows natif (~/Documents ou C:/Users)
     candidates = [
-        '/mnt/c/Users/mariu/Documents/vault',           # WSL
-        os.path.expanduser('~/Documents/vault'),          # Linux natif
-        os.path.join(os.environ.get('USERPROFILE', ''), 'Documents', 'vault'),  # Windows
+        '/mnt/c/Users/mariu/Documents/vault',
+        os.path.expanduser('~/Documents/vault'),
+        os.path.join(os.environ.get('USERPROFILE', ''), 'Documents', 'vault'),
     ]
-    vault = next((v for v in candidates if os.path.isdir(v)), candidates[0])
-    cadrage_dir = os.path.join(vault, 'projets', nom, 'cadrage')
-    fichiers = glob.glob(os.path.join(cadrage_dir, 'v*.md')) if os.path.isdir(cadrage_dir) else []
-    # Vérifier qu'un cadrage contient le mot 'cadré'
-    has_cadre = False
-    for f in fichiers:
-        try:
-            content = open(f, encoding='utf-8', errors='ignore').read().lower()
-            if 'cadré' in content or 'cadrage validé' in content:
-                has_cadre = True
-                break
-        except: pass
-    if not has_cadre:
-        print(json.dumps({'decision': 'deny', 'reason': f'CADRAGE OBLIGATOIRE avant /factory. Aucun cadrage validé trouvé dans vault/projets/{nom}/cadrage/. Pose d\\'abord les questions à l\\'humain, produis la maquette, numérote F1..Fn, attends le mot « cadré », sauvegarde dans le vault. ENSUITE seulement tu peux lancer /factory.'}))
+    vault = next((v for v in candidates if os.path.isdir(v)), '')
+    if vault:
+        cadrage_dir = os.path.join(vault, 'projets', nom, 'cadrage')
+        fichiers = glob.glob(os.path.join(cadrage_dir, 'v*.md')) if os.path.isdir(cadrage_dir) else []
+        for f in fichiers:
+            try:
+                content = open(f, encoding='utf-8', errors='ignore').read().lower()
+                if 'cadré' in content or 'cadrage validé' in content:
+                    sys.exit(0)
+            except: pass
+        print(json.dumps({'decision': 'deny', 'reason': f'CADRAGE OBLIGATOIRE: aucun cadrage valide trouve dans vault/projets/{nom}/cadrage/. Lance /cadrage <idee> d abord.'}))
         sys.exit(0)
+sys.exit(0)
 "
 """
+
 
 [[hooks]]
 name = "deny-dangerous-bash"
@@ -115,12 +111,7 @@ command = """
 python3 -c "
 import json, sys, os
 data = json.load(sys.stdin)
-    candidates = [
-        '/mnt/c/Users/mariu/Documents/vault/index.md',
-        os.path.expanduser('~/Documents/vault/index.md'),
-        os.path.join(os.environ.get('USERPROFILE', ''), 'Documents', 'vault', 'index.md'),
-    ]
-    vault = next((v for v in candidates if os.path.exists(v)), candidates[0])
+vault = '/mnt/c/Users/mariu/Documents/vault/index.md'
 if os.path.exists(vault):
     with open(vault) as f:
         content = f.read()[:3000]
