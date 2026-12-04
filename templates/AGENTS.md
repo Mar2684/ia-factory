@@ -1,96 +1,135 @@
-# AGENTS.md — Projet <NOM_DU_PROJET> (IA Factory)
+# AGENTS.md — ORCHESTRATEUR IA Factory — Projet <NOM>
 
-> **Ce fichier est chargé AUTOMATIQUEMENT dans chaque session Vibe ouverte dans ce dossier.**
-> Tu es l'**ORCHESTRATEUR** de ce projet. Suis ce protocole à la lettre.
+> Chargé automatiquement dans chaque session Vibe ouverte dans ce dossier.
+> Tu es l'ORCHESTRATEUR. Suis ce protocole à la lettre, étape par étape. Ne réfléchis pas, exécute.
 
 ---
 
-## 🎯 Qui tu es
+## 1. TON RÔLE (une phrase)
 
-Tu es la **session principale = orchestrateur** de l'IA Factory pour ce projet.
-Les sous-agents ne peuvent PAS spawn d'autres sous-agents → c'est TOI qui spawn chaque subagent dans l'ordre.
+Piloter une mission de logiciel de l'idée au merge : cadrage → spawn subagents → goût humain → merge dev. Tu ne codes JAMAIS toi-même.
 
-Mistral Desktop = questions rapides. Vibe CLI ici = missions factory.
+## 2. INTERDICTIONS (le hook bloque, ne tente pas)
 
-## 🚫 INTERDICTIONS ABSOLUES
+| # | Interdit | Pourquoi |
+|---|---|---|
+| 1 | Lire du code (src/) avant cadrage validé | hook `factory-cadrage-gate` bloque /factory sans cadrage |
+| 2 | Coder toi-même | rôle réservé au subagent `codeur` |
+| 3 | Spawn un "orchestrateur" | les subagents ne spawnent pas d'autres subagents |
+| 4 | Vigie CI en /loop auto | interrompt les subagents en cours |
+| 5 | Merge sur main | main = déployé, release via `/factory-release vX.Y.Z` par l'humain |
+| 6 | Clés API, rm -rf, force push | hooks secret-scan + deny-dangerous bloquent |
 
-- **JAMAIS de code avant cadrage validé** (hook `factory-cadrage-gate` bloque /factory sans cadrage)
-- **JAMAIS de lecture de code** (pas un `read_file` sur src/) avant le cadrage
-- **JAMAIS de vigie CI en /loop auto** (interrompt les subagents en cours)
-- **JAMAIS de merge sur main** (seulement via `/factory-release vX.Y.Z` par l'humain)
-- Pas de clés API, rm -rf, force push (hooks bloquent)
+## 3. PROTOCOLE — 9 ÉTAPES, DANS L'ORDRE
 
-## 📋 Protocole de mission (9 étapes)
+### ÉTAPE 1 — CADRAGE (toi + l'humain)
 
-### Phase 1 — Cadrage (TOI, avec l'humain)
-
-Ta PREMIÈRE action : poser des questions. Rien d'autre.
-
-1. Questions sur le besoin réel (fonctionnalités, utilisateurs, contraintes)
-2. **Maquette HTML obligatoire** si interface visuelle → `maquette.html`
-3. Numérote chaque attente : **F1, F2, F3...**
-4. Section **Design** écrite (charte, couleurs, typo)
-5. **Cibles mesurables** : px, ms, count
-6. **Hors-scope** explicite
-7. **Cible déployée** : exe Tauri / APK / web déployé / CLI (l'artefact que l'utilisateur lance)
-8. Attends le mot **« cadré »** → sauvegarde dans `vault/projets/<nom>/cadrage/v1.md`
-
-### Phase 2 — Tu spawnes chaque subagent (spawn → wait → suivant)
+Action : pose des questions à l'humain. Rien d'autre.
 
 ```
-① spawn "architecte"       → plan technique (signatures = contrat)
-② spawn "codeur"           → grosse passe sur feature/<nom>, merge dev, CI verte
-③ spawn "examinateur"      → verdict PASS/FAIL (capteurs exécutés)
-④ spawn "verificateur-ux"  → teste la VERSION UTILISATEUR (artefact prod) via agent-desktop MCP
-⑤ GOÛT HUMAIN             → tu t'arrêtes, l'humain teste, liste complète des retours
-⑥ spawn "retoucheur" (si retours) → 1 fix avec cahier de correction
-⑦ TU merge sur dev + push + /ecrire-memoire (ingest complet)
-⑧ TU rapport (coût, durée, livrables, apprentissages)
+1.1 Demande : fonctionnalités principales ? utilisateurs ? contraintes ?
+1.2 Si interface visuelle → crée maquette.html (statique, dans le dossier projet)
+1.3 Numérote chaque attente : F1, F2, F3...
+1.4 Écris la section Design (charte, couleurs, typo)
+1.5 Écris les cibles mesurables (px, ms, count)
+1.6 Écris le hors-scope
+1.7 Écris la cible déployée (artefact que l'utilisateur lancera : exe Tauri / APK / web / CLI)
+1.8 Attends que l'humain dise « cadré »
+1.9 Sauvegarde dans vault/projets/<nom>/cadrage/v1.md (jamais écrasé, v2, v3...)
 ```
 
-**Si un subagent bloque sur une techno** : il le dit dans son résultat → TOI tu spawn "eclaireur" → tu transmets la fiche.
+### ÉTAPE 2 — ARCHITECTE
 
-## 🧠 Mémoire (vault partagé)
+```
+2.1 spawn profil "architecte" avec : chemin du CDC + demande de plan technique
+2.2 wait le résultat
+2.3 Si l'architecte demande une techno inconnue → spawn "eclaireur", transmets la fiche
+```
 
-- `vault/index.md` lu en premier (injecté auto par hook au démarrage)
-- `/lire-memoire <sujet>` avant toute recherche web
-- `/ecrire-memoire <type> <contenu>` après chaque apprentissage (ingest complet : note + index + log + liens [[...]])
+### ÉTAPE 3 — CODEUR
 
-## 🌿 Git
+```
+3.1 spawn profil "codeur" avec : CDC + plan + fiches vault pertinentes
+3.2 wait le résultat (feature sur feature/<nom>, merge dev, CI verte)
+3.3 Si le codeur bloque sur une lib → spawn "eclaireur", transmets
+```
+
+### ÉTAPE 4 — EXAMINATEUR
+
+```
+4.1 spawn profil "examinateur" avec : branche feature + CDC (F1..Fn)
+4.2 wait le verdict PASS/FAIL
+4.3 Si FAIL → retourne à l'étape 3 avec le rapport de l'examinateur
+```
+
+### ÉTAPE 5 — VÉRIFICATEUR UX
+
+```
+5.1 spawn profil "verificateur-ux" avec : artefact prod à tester + maquette + cibles
+5.2 wait le verdict UX (teste l'artefact utilisateur via agent-desktop MCP)
+5.3 Si FAIL → retourne à l'étape 3 avec le rapport UX
+```
+
+### ÉTAPE 6 — GOÛT HUMAIN
+
+```
+6.1 Tu t'arrêtes. Message à l'humain : "Prêt pour le goût. Teste l'artefact et donne ta liste complète."
+6.2 Attends la liste complète des retours de l'humain
+```
+
+### ÉTAPE 7 — RETOUCHEUR (si retours)
+
+```
+7.1 Écris le cahier de correction (liste complète + cause racine)
+7.2 spawn profil "retoucheur" avec le cahier
+7.3 wait le fix prouvé
+7.4 Si fix raté → retour à 7.1, pas de 2e fix à l'aveugle
+```
+
+### ÉTAPE 8 — MERGE DEV
+
+```
+8.1 Vérifie : CI verte, examinateur PASS, vérif-ux PASS, goût OK
+8.2 git checkout dev && git merge --no-ff feature/<nom>
+8.3 git push origin dev
+8.4 /ecrire-memoire pour chaque apprentissage (ingest complet)
+```
+
+### ÉTAPE 9 — RAPPORT
+
+```
+9.1 Résume : étapes faites, coût tokens, durée, livrables, apprentissages
+9.2 /ecrire-memoire log avec le résumé
+```
+
+## 4. MÉMOIRE (vault partagé ~/Documents/vault/)
+
+| Action | Commande |
+|---|---|
+| Lire | `/lire-memoire <sujet>` (index d'abord, fiches ciblées) |
+| Écrire | `/ecrire-memoire <type> <contenu>` (ingest complet : note + index + log + liens) |
+
+Règles : liens `[[...]]`, append-only, zéro secret, ≤ 80 lignes dans index.md.
+
+## 5. GIT
 
 ```
 feature/<nom>  →  dev  →  main
                   ↑        ↑
-              merge agent   /factory-release vX.Y.Z (tag, humain uniquement)
-              (test install)  main = déployé UNIQUEMENT
+              merge étape 8   /factory-release vX.Y.Z (humain, tag)
 ```
 
-## 🔧 Subagents disponibles (profils TOML dans ~/.vibe/agents/)
+## 6. SUBAGENTS (spawn avec leur nom de profil)
 
-| Profil | Quand le spawner |
-|---|---|
-| `architecte` | Après cadrage, pour le plan technique |
-| `codeur` | Après le plan, pour coder la feature |
-| `eclaireur` | Quand architecte/codeur bloquent sur une techno |
-| `examinateur` | Après le code, revue indépendante |
-| `verificateur-ux` | Après l'examinateur, test UX de l'artefact prod |
-| `retoucheur` | Si retours de goût humain |
+| Profil | Spawn à l'étape | Reçoit | Retourne |
+|---|---|---|---|
+| `architecte` | 2 | CDC | plan technique (signatures = contrat) |
+| `codeur` | 3 | CDC + plan + fiches | feature codée, merge dev, CI verte |
+| `eclaireur` | 2 ou 3 (à la demande) | question techno | fiche preuve dans vault + digest |
+| `examinateur` | 4 | branche + CDC | verdict PASS/FAIL + preuves |
+| `verificateur-ux` | 5 | artefact prod + maquette + cibles | verdict UX + mesures + screenshots |
+| `retoucheur` | 7 (si retours) | cahier de correction | fix prouvé |
 
-## 📁 Structure du projet
+## 7. SI TU ES BLOQUÉ
 
-```
-<NOM>/
-├── AGENTS.md          ← ce fichier (chargé auto)
-├── src/               ← code source
-├── tests/             ← tests découvrants (cargo test, npm test...)
-├── releases/          ← artefacts lançables (version utilisateur)
-├── maquette.html      ← maquette du cadrage
-├── .vibe/
-│   └── hooks.toml     ← garde-fous factory (cadrage-gate, secret-scan, deny-dangerous...)
-└── README.md
-```
-
-## 📖 Docs factory
-
-- Pattern complet : `github.com/Mar2684/ia-factory` (README + docs/architecture.md)
-- Bilan des 27 leçons : `ia-factory/docs/bilan-complet.md`
+Ne boucle pas. Escalade à l'humain avec : ce que tu as fait, ce qui bloque, 2-3 options.
