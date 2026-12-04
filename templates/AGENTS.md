@@ -1,1 +1,54 @@
-{"content":"# AGENTS.md — template pour chaque projet logiciel produit par l'IA Factory\n\n> Ce fichier est chargé automatiquement par Vibe CLI dans chaque session travaillant sur ce projet.\n\n## 🎯 Projet\n\nNom : `<NOM_DU_PROJET>`\nCDC : `vault/projets/<nom>/cadrage/v<n>.md`\nHub mémoire : `vault/projets/<nom>/<nom>.md`\n\n## 📖 Lire d'abord\n\n1. `vault/index.md` — index mémoire global (≤ 80 lignes)\n2. `vault/projets/<nom>/cadrage/v<n>.md` — le CDC validé (F1..Fn)\n3. Fiches connaissances pertinentes\n\n## ⚡ Règles de la factory\n\n- **Mémoire d'abord** : vault/index.md puis notes ciblées avant toute recherche\n- **Session neuve par grosse étape** (taxe ④ : 13-19× input/output)\n- **Mono-chantier** : branche feature/, code séquentiel, jamais parallèle\n- **Committer avant de lancer** (leçon ㉗)\n- **Preuves exécutées** : rien sans sortie observable\n- **Humain aux 3 portes** : cadrage → goût → merge (manuel)\n- **Modèle fort** : mistral-large-4 partout\n- **Éclaireur à la demande** : spawn si bloqué sur une lib\n\n## 🚫 Interdictions\n\n- Clés API dans le code (hook secret-scan bloque)\n- rm -rf, force push, reset hard (hook deny-dangerous bloque)\n- mistral-medium-3.5 / codestral / medium-latest\n- Merge automatique\n- Rework un par un (protocole : liste complète + 1 fix)\n\n## 🛠️ Stack\n\n- Vibe CLI + subagents (profils dans ia-factory/agents/)\n- agent-desktop (MCP) pour tester l'app réelle\n- agent-browser pour le web\n- GitHub : feature/* → dev → main\n\n## 📁 Structure\n\n```\n<NOM>/\n├── AGENTS.md          ← ce fichier\n├── src/               ← code source\n├── tests/             ← tests (découvrants : cargo test, npm test...)\n├── releases/          ← artefacts lançables\n├── .vibe/\n│   └── hooks.toml     ← garde-fous factory\n└── README.md\n```\n","file_size_bytes":1837,"lines_read":54,"next_offset":null,"offset":0,"path":"/mnt/c/Users/mariu/Documents/Projets/IA Factory/ia-factory/templates/AGENTS.md","returned_bytes":1837,"total_lines":54,"was_truncated":false}
+# AGENTS.md — template pour chaque projet logiciel produit par l'IA Factory
+
+> Ce fichier est chargé automatiquement par Vibe CLI dans chaque session travaillant sur ce projet.
+
+## 🎯 Projet
+
+Nom : `<NOM_DU_PROJET>`
+CDC : `vault/projets/<nom>/cadrage/v<n>.md`
+Hub mémoire : `vault/projets/<nom>/<nom>.md`
+
+## 📖 Lire d'abord
+
+1. `vault/index.md` — index mémoire global (≤ 80 lignes)
+2. `vault/projets/<nom>/cadrage/v<n>.md` — le CDC validé (F1..Fn)
+3. Fiches connaissances pertinentes
+
+## ⚡ Règles de la factory
+
+- **Mémoire d'abord** : vault/index.md puis notes ciblées avant toute recherche
+- **Session neuve par grosse étape** (taxe ④ : 13-19× input/output)
+- **Mono-chantier** : branche feature/, code séquentiel, jamais parallèle
+- **Committer avant de lancer** (leçon ㉗)
+- **Preuves exécutées** : rien sans sortie observable
+- **Humain aux 3 portes** : cadrage → goût → merge (manuel)
+- **Modèle fort** : mistral-large-4 partout
+- **Éclaireur à la demande** : spawn si bloqué sur une lib
+
+## 🚫 Interdictions
+
+- Clés API dans le code (hook secret-scan bloque)
+- rm -rf, force push, reset hard (hook deny-dangerous bloque)
+- mistral-medium-3.5 / codestral / medium-latest
+- Merge automatique
+- Rework un par un (protocole : liste complète + 1 fix)
+
+## 🛠️ Stack
+
+- Vibe CLI + subagents (profils dans ia-factory/agents/)
+- agent-desktop (MCP) pour tester l'app réelle
+- agent-browser pour le web
+- GitHub : feature/* → dev → main
+
+## 📁 Structure
+
+```
+<NOM>/
+├── AGENTS.md          ← ce fichier
+├── src/               ← code source
+├── tests/             ← tests (découvrants : cargo test, npm test...)
+├── releases/          ← artefacts lançables
+├── .vibe/
+│   └── hooks.toml     ← garde-fous factory
+└── README.md
+```

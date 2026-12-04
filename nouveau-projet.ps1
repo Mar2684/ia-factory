@@ -1,1 +1,177 @@
-{"content":"#Requires -Version 5.1\n<#\n.SYNOPSIS\n    Crée un nouveau projet logiciel avec la structure IA Factory.\n\n.DESCRIPTION\n    nouveau-projet.ps1 -Nom \"mon-app\" [-Dossier \"C:\\Users\\marius\\Documents\\Projets\"] [-GitHub \"Mar2684/mon-app\"]\n\n    Crée :\n      - Le dossier du projet avec src/, tests/, releases/\n      - AGENTS.md adapté (depuis le template ia-factory)\n      - .vibe/hooks.toml (garde-fous factory)\n      - git init avec branches main + dev\n      - Hub dans le vault mémoire (vault/projets/<nom>/)\n      - Mise à jour de vault/index.md et vault/log.md\n      - Premier commit\n      - Remote GitHub optionnel\n\n.EXAMPLE\n    .\\nouveau-projet.ps1 -Nom \"mon-app\"\n    .\\nouveau-projet.ps1 -Nom \"mon-app\" -GitHub \"Mar2684/mon-app\"\n#>\n\nparam(\n    [Parameter(Mandatory = $true)]\n    [string]$Nom,\n\n    [string]$Dossier = \"$env:USERPROFILE\\Documents\\Projets\",\n\n    [string]$GitHub = \"\"\n)\n\n$ErrorActionPreference = \"Stop\"\n\n# ── Chemins ──────────────────────────────────────────────\n$ScriptDir = $PSScriptRoot\n$TemplateAgents = Join-Path $ScriptDir \"templates\\AGENTS.md\"\n$TemplateHooks = Join-Path $ScriptDir \"hooks\\hooks.toml\"\n$Vault = Join-Path $env:USERPROFILE \"Documents\\vault\"\n$ProjetDir = Join-Path $Dossier $Nom\n\nWrite-Host \"=== Création du projet '$Nom' ===\" -ForegroundColor Cyan\nWrite-Host \"Dossier : $ProjetDir\"\nWrite-Host \"Vault   : $Vault\"\n\n# ── 1. Créer le dossier projet ───────────────────────────\nif (Test-Path $ProjetDir) {\n    Write-Host \"⚠ Le dossier existe déjà : $ProjetDir\" -ForegroundColor Yellow\n    $confirm = Read-Host \"Continuer quand même ? (o/N)\"\n    if ($confirm -ne \"o\") { exit 1 }\n} else {\n    New-Item -ItemType Directory -Path $ProjetDir -Force | Out-Null\n    Write-Host \"✓ Dossier créé\" -ForegroundColor Green\n}\n\n# ── 2. Structure de dossiers ─────────────────────────────\nforeach ($d in @(\"src\", \"tests\", \"releases\", \".vibe\")) {\n    New-Item -ItemType Directory -Path (Join-Path $ProjetDir $d) -Force | Out-Null\n}\nWrite-Host \"✓ Structure src/ tests/ releases/ .vibe/\" -ForegroundColor Green\n\n# ── 3. AGENTS.md adapté ──────────────────────────────────\n$agentsContent = Get-Content $TemplateAgents -Raw -Encoding UTF8\n$agentsContent = $agentsContent -replace '<NOM_DU_PROJET>', $Nom -replace '<nom>', $Nom.ToLower()\n# Retirer le BOM si présent\n$agentsContent = $agentsContent.TrimStart([char]0xFEFF)\n[System.IO.File]::WriteAllText((Join-Path $ProjetDir \"AGENTS.md\"), $agentsContent, (New-Object System.Text.UTF8Encoding($false)))\nWrite-Host \"✓ AGENTS.md (adapté pour '$Nom')\" -ForegroundColor Green\n\n# ── 4. Hooks ─────────────────────────────────────────────\nCopy-Item $TemplateHooks (Join-Path $ProjetDir \".vibe\\hooks.toml\") -Force\nWrite-Host \"✓ .vibe/hooks.toml\" -ForegroundColor Green\n\n# ── 5. Git init main + dev ───────────────────────────────\nPush-Location $ProjetDir\ntry {\n    if (-not (Test-Path \".git\")) {\n        git init -b main 2>&1 | Out-Null\n    }\n    $branches = git branch --list\n    if ($branches -notmatch \"dev\") {\n        git checkout -b dev 2>&1 | Out-Null\n    }\n    Write-Host \"✓ Git init (main + dev)\" -ForegroundColor Green\n\n    # Remote GitHub optionnel\n    if ($GitHub) {\n        git remote add origin \"https://github.com/$GitHub.git\" 2>$null\n        if ($LASTEXITCODE -eq 0) { Write-Host \"✓ Remote origin → github.com/$GitHub\" -ForegroundColor Green }\n    }\n\n    # Premier commit\n    git add -A\n    git -c user.name=\"Marius\" -c user.email=\"marius@ia-factory.dev\" commit -m \"🎯 init $Nom — structure IA Factory (AGENTS.md + hooks + dev)\" 2>&1 | Out-Null\n    Write-Host \"✓ Commit initial\" -ForegroundColor Green\n} finally {\n    Pop-Location\n}\n\n# ── 6. Hub dans le vault ─────────────────────────────────\nif (Test-Path $Vault) {\n    $hubDir = Join-Path $Vault \"projets\\$Nom\"\n    New-Item -ItemType Directory -Path \"$hubDir\\cadrage\" -Force | Out-Null\n\n    $hubContent = @\"\n# $Nom — Hub du projet\n\nProjet créé le $(Get-Date -Format \"yyyy-MM-dd\") par nouveau-projet.ps1.\n\n## Notes du projet\n\n- [[projets/$Nom/cadrage/v1|CDC v1]] — cadrage (à créer)\n- [[projets/$Nom/etat|état]] — état vérifié\n\n## Liens\n\n- Repo local : ``$ProjetDir``\n$(if ($GitHub) { \"- GitHub : $GitHub\" })\n- Vault : projets/$Nom/\n\"@\n    [System.IO.File]::WriteAllText((Join-Path $hubDir \"$Nom.md\"), $hubContent, (New-Object System.Text.UTF8Encoding($false)))\n    Write-Host \"✓ Hub vault créé\" -ForegroundColor Green\n\n    # Mettre à jour index.md (ajouter une ligne dans la section Projets)\n    $indexPath = Join-Path $Vault \"index.md\"\n    if (Test-Path $indexPath) {\n        $index = Get-Content $indexPath -Raw -Encoding UTF8\n        if ($index -notmatch [regex]::Escape(\"projets/$Nom/\")) {\n            $newLine = \"- [[projets/$Nom/$Nom|$Nom]] : créé le $(Get-Date -Format 'yyyy-MM-dd'), en cadrage - hub du projet\"\n            # Insérer après la dernière ligne de la section Projets\n            $lines = $index -split \"`r?`n\"\n            $insertAt = -1\n            for ($i = 0; $i -lt $lines.Count; $i++) {\n                if ($lines[$i] -match '^- \\[\\[projets/') { $insertAt = $i }\n            }\n            if ($insertAt -ge 0) {\n                $lines = $lines[0..$insertAt] + $newLine + $lines[($insertAt+1)..($lines.Count-1)]\n            } else {\n                $lines += $newLine\n            }\n            [System.IO.File]::WriteAllText($indexPath, ($lines -join \"`r`n\"), (New-Object System.Text.UTF8Encoding($false)))\n            Write-Host \"✓ vault/index.md mis à jour\" -ForegroundColor Green\n        }\n    }\n\n    # Ajouter entrée dans log.md\n    $logPath = Join-Path $Vault \"log.md\"\n    if (Test-Path $logPath) {\n        $logEntry = @\"\n\n## [$(Get-Date -Format \"yyyy-MM-dd\")] création | nouveau projet $Nom\n- Dossier : ``$ProjetDir``, branches main + dev, AGENTS.md + hooks factory installés.\n- Hub vault : [[projets/$Nom/$Nom]].\n\"@\n        Add-Content -Path $logPath -Value $logEntry -Encoding UTF8\n        Write-Host \"✓ vault/log.md mis à jour\" -ForegroundColor Green\n    }\n} else {\n    Write-Host \"⚠ Vault non trouvé à $Vault — hub non créé (crée le vault d'abord)\" -ForegroundColor Yellow\n}\n\n# ── Résumé ───────────────────────────────────────────────\nWrite-Host \"\"\nWrite-Host \"=== ✅ Projet '$Nom' prêt ===\" -ForegroundColor Cyan\nWrite-Host \"\"\nWrite-Host \"Prochaines étapes :\"\nWrite-Host \"  cd $ProjetDir\"\nWrite-Host \"  # dans Vibe CLI :\"\nWrite-Host \"  /reload                          # si pas encore fait (charge skills + agents + MCP)\"\nWrite-Host \"  /factory <description du logiciel>   # lance la boucle complète\"\nWrite-Host \"\"\nWrite-Host \"Mémoire :\"\nWrite-Host \"  /lire-memoire <sujet>            # lire le vault\"\nWrite-Host \"  /ecrire-memoire fiche <titre>    # écrire dans le vault\"\nWrite-Host \"\"\nWrite-Host \"Git :\"\nWrite-Host \"  feature/* → dev → main (/factory-release vX.Y.Z)\"\n","file_size_bytes":7427,"lines_read":177,"next_offset":null,"offset":0,"path":"/mnt/c/Users/mariu/Documents/Projets/IA Factory/ia-factory/nouveau-projet.ps1","returned_bytes":7427,"total_lines":177,"was_truncated":false}
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+    Crée un nouveau projet logiciel avec la structure IA Factory.
+
+.DESCRIPTION
+    nouveau-projet.ps1 -Nom "mon-app" [-Dossier "C:\Users\marius\Documents\Projets"] [-GitHub "Mar2684/mon-app"]
+
+    Crée :
+      - Le dossier du projet avec src/, tests/, releases/
+      - AGENTS.md adapté (depuis le template ia-factory)
+      - .vibe/hooks.toml (garde-fous factory)
+      - git init avec branches main + dev
+      - Hub dans le vault mémoire (vault/projets/<nom>/)
+      - Mise à jour de vault/index.md et vault/log.md
+      - Premier commit
+      - Remote GitHub optionnel
+
+.EXAMPLE
+    .\nouveau-projet.ps1 -Nom "mon-app"
+    .\nouveau-projet.ps1 -Nom "mon-app" -GitHub "Mar2684/mon-app"
+#>
+
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$Nom,
+
+    [string]$Dossier = "$env:USERPROFILE\Documents\Projets",
+
+    [string]$GitHub = ""
+)
+
+$ErrorActionPreference = "Stop"
+
+# ── Chemins ──────────────────────────────────────────────
+$ScriptDir = $PSScriptRoot
+$TemplateAgents = Join-Path $ScriptDir "templates\AGENTS.md"
+$TemplateHooks = Join-Path $ScriptDir "hooks\hooks.toml"
+$Vault = Join-Path $env:USERPROFILE "Documents\vault"
+$ProjetDir = Join-Path $Dossier $Nom
+
+Write-Host "=== Création du projet '$Nom' ===" -ForegroundColor Cyan
+Write-Host "Dossier : $ProjetDir"
+Write-Host "Vault   : $Vault"
+
+# ── 1. Créer le dossier projet ───────────────────────────
+if (Test-Path $ProjetDir) {
+    Write-Host "⚠ Le dossier existe déjà : $ProjetDir" -ForegroundColor Yellow
+    $confirm = Read-Host "Continuer quand même ? (o/N)"
+    if ($confirm -ne "o") { exit 1 }
+} else {
+    New-Item -ItemType Directory -Path $ProjetDir -Force | Out-Null
+    Write-Host "✓ Dossier créé" -ForegroundColor Green
+}
+
+# ── 2. Structure de dossiers ─────────────────────────────
+foreach ($d in @("src", "tests", "releases", ".vibe")) {
+    New-Item -ItemType Directory -Path (Join-Path $ProjetDir $d) -Force | Out-Null
+}
+Write-Host "✓ Structure src/ tests/ releases/ .vibe/" -ForegroundColor Green
+
+# ── 3. AGENTS.md adapté ──────────────────────────────────
+$agentsContent = Get-Content $TemplateAgents -Raw -Encoding UTF8
+$agentsContent = $agentsContent -replace '<NOM_DU_PROJET>', $Nom -replace '<nom>', $Nom.ToLower()
+# Retirer le BOM si présent
+$agentsContent = $agentsContent.TrimStart([char]0xFEFF)
+[System.IO.File]::WriteAllText((Join-Path $ProjetDir "AGENTS.md"), $agentsContent, (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "✓ AGENTS.md (adapté pour '$Nom')" -ForegroundColor Green
+
+# ── 4. Hooks ─────────────────────────────────────────────
+Copy-Item $TemplateHooks (Join-Path $ProjetDir ".vibe\hooks.toml") -Force
+Write-Host "✓ .vibe/hooks.toml" -ForegroundColor Green
+
+# ── 5. Git init main + dev ───────────────────────────────
+Push-Location $ProjetDir
+try {
+    if (-not (Test-Path ".git")) {
+        git init -b main 2>&1 | Out-Null
+    }
+    $branches = git branch --list
+    if ($branches -notmatch "dev") {
+        git checkout -b dev 2>&1 | Out-Null
+    }
+    Write-Host "✓ Git init (main + dev)" -ForegroundColor Green
+
+    # Remote GitHub optionnel
+    if ($GitHub) {
+        git remote add origin "https://github.com/$GitHub.git" 2>$null
+        if ($LASTEXITCODE -eq 0) { Write-Host "✓ Remote origin → github.com/$GitHub" -ForegroundColor Green }
+    }
+
+    # Premier commit
+    git add -A
+    git -c user.name="Marius" -c user.email="marius@ia-factory.dev" commit -m "🎯 init $Nom — structure IA Factory (AGENTS.md + hooks + dev)" 2>&1 | Out-Null
+    Write-Host "✓ Commit initial" -ForegroundColor Green
+} finally {
+    Pop-Location
+}
+
+# ── 6. Hub dans le vault ─────────────────────────────────
+if (Test-Path $Vault) {
+    $hubDir = Join-Path $Vault "projets\$Nom"
+    New-Item -ItemType Directory -Path "$hubDir\cadrage" -Force | Out-Null
+
+    $hubContent = @"
+# $Nom — Hub du projet
+
+Projet créé le $(Get-Date -Format "yyyy-MM-dd") par nouveau-projet.ps1.
+
+## Notes du projet
+
+- [[projets/$Nom/cadrage/v1|CDC v1]] — cadrage (à créer)
+- [[projets/$Nom/etat|état]] — état vérifié
+
+## Liens
+
+- Repo local : ``$ProjetDir``
+$(if ($GitHub) { "- GitHub : $GitHub" })
+- Vault : projets/$Nom/
+"@
+    [System.IO.File]::WriteAllText((Join-Path $hubDir "$Nom.md"), $hubContent, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "✓ Hub vault créé" -ForegroundColor Green
+
+    # Mettre à jour index.md (ajouter une ligne dans la section Projets)
+    $indexPath = Join-Path $Vault "index.md"
+    if (Test-Path $indexPath) {
+        $index = Get-Content $indexPath -Raw -Encoding UTF8
+        if ($index -notmatch [regex]::Escape("projets/$Nom/")) {
+            $newLine = "- [[projets/$Nom/$Nom|$Nom]] : créé le $(Get-Date -Format 'yyyy-MM-dd'), en cadrage - hub du projet"
+            # Insérer après la dernière ligne de la section Projets
+            $lines = $index -split "`r?`n"
+            $insertAt = -1
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+                if ($lines[$i] -match '^- \[\[projets/') { $insertAt = $i }
+            }
+            if ($insertAt -ge 0) {
+                $lines = $lines[0..$insertAt] + $newLine + $lines[($insertAt+1)..($lines.Count-1)]
+            } else {
+                $lines += $newLine
+            }
+            [System.IO.File]::WriteAllText($indexPath, ($lines -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
+            Write-Host "✓ vault/index.md mis à jour" -ForegroundColor Green
+        }
+    }
+
+    # Ajouter entrée dans log.md
+    $logPath = Join-Path $Vault "log.md"
+    if (Test-Path $logPath) {
+        $logEntry = @"
+
+## [$(Get-Date -Format "yyyy-MM-dd")] création | nouveau projet $Nom
+- Dossier : ``$ProjetDir``, branches main + dev, AGENTS.md + hooks factory installés.
+- Hub vault : [[projets/$Nom/$Nom]].
+"@
+        Add-Content -Path $logPath -Value $logEntry -Encoding UTF8
+        Write-Host "✓ vault/log.md mis à jour" -ForegroundColor Green
+    }
+} else {
+    Write-Host "⚠ Vault non trouvé à $Vault — hub non créé (crée le vault d'abord)" -ForegroundColor Yellow
+}
+
+# ── Résumé ───────────────────────────────────────────────
+Write-Host ""
+Write-Host "=== ✅ Projet '$Nom' prêt ===" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Prochaines étapes :"
+Write-Host "  cd $ProjetDir"
+Write-Host "  # dans Vibe CLI :"
+Write-Host "  /reload                          # si pas encore fait (charge skills + agents + MCP)"
+Write-Host "  /factory <description du logiciel>   # lance la boucle complète"
+Write-Host ""
+Write-Host "Mémoire :"
+Write-Host "  /lire-memoire <sujet>            # lire le vault"
+Write-Host "  /ecrire-memoire fiche <titre>    # écrire dans le vault"
+Write-Host ""
+Write-Host "Git :"
+Write-Host "  feature/* → dev → main (/factory-release vX.Y.Z)"

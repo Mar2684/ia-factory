@@ -1,1 +1,19 @@
-{"content":"---\nname: factory-status\ndescription: \"Voir l'état de la mission en cours : étape actuelle, livrables, coût estimé, /loop actifs\"\nuser-invocable: true\nallowed-tools: bash read_file\n---\n\n# /factory-status — État de la mission en cours\n\nAffiche :\n- Étape actuelle de la boucle (1-9)\n- Fichiers modifiés (git status)\n- Derniers commits\n- Tests exécutés et résultats\n- /loop actifs (vigie, rappel goût)\n- Coût estimé de la mission (logs tokens session)\n- Prochaines étapes\n\nLit : git log, git status, vault/projets/<nom>/etat.md, scheduled-loops.json\n","file_size_bytes":563,"lines_read":19,"next_offset":null,"offset":0,"path":"/mnt/c/Users/mariu/Documents/Projets/IA Factory/ia-factory/skills/factory-status/SKILL.md","returned_bytes":563,"total_lines":19,"was_truncated":false}
+---
+name: factory-status
+description: "Voir l'état de la mission en cours : étape actuelle, livrables, coût estimé, /loop actifs"
+user-invocable: true
+allowed-tools: bash read_file
+---
+
+# /factory-status — État de la mission en cours
+
+Affiche :
+- Étape actuelle de la boucle (1-9)
+- Fichiers modifiés (git status)
+- Derniers commits
+- Tests exécutés et résultats
+- /loop actifs (vigie, rappel goût)
+- Coût estimé de la mission (logs tokens session)
+- Prochaines étapes
+
+Lit : git log, git status, vault/projets/<nom>/etat.md, scheduled-loops.json

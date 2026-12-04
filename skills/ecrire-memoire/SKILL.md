@@ -1,1 +1,84 @@
-{"content":"---\nname: ecrire-memoire\ndescription: \"Écrire dans la mémoire du vault avec ingest complet : append ciblé + gabarit de fiche + index si nouvelle + log + liens [[...]] + zéro secret. Usage: /ecrire-memoire <type> <contenu>\"\nuser-invocable: true\nallowed-tools: read_file write_file edit bash\n---\n\n# /ecrire-memoire — Ingest complet dans le vault\n\nUsage : `/ecrire-memoire <type> <titre> | <contenu>`\n\nTypes : `fiche` (connaissance transverse), `projet` (note projet), `log` (entrée log seule), `qr` (question-réponse)\n\n## Protocole d'ingest complet (TOUTES les étapes, toujours)\n\n### 1. Écrire/mettre à jour la note cible\n\n- **Jamais de réécriture en bloc** : append en fin de fichier, ou retouche ciblée (edit sur la section concernée)\n- **Fiche connaissance** → `vault/connaissances/<sujet>.md` avec gabarit :\n\n```markdown\n# <Sujet>\n\nDate : AAAA-MM-JJ\nSource : <projet/session>\nType : fiche | Q&R\n\n## Problème\n<une ligne>\n\n## Preuve\n```bash\n$ <commande exacte>\n<sortie exacte>\n```\n\n## Solution\n<étapes concrètes>\n\n## Pièges\n- ...\n\n## Voir aussi\n- [[...]]\n```\n\n- **Note projet** → `vault/projets/<nom>/<note>.md` (etat.md, attentes.md, etc.)\n- **Q&R** → fiche connaissances marquée `(Q&R)` OU section Décisions dans `projets/<nom>/etat.md`\n\n### 2. Mettre à jour `vault/index.md`\n\n- Si nouvelle fiche : ajouter UNE ligne dans la bonne section avec lien `[[...]]` + résumé\n- Garder l'index ≤ 80 lignes\n- Si projet : UNE ligne par projet vers son hub `[[projets/<nom>/<nom>|<nom>]]`\n\n### 3. Ajouter une entrée dans `vault/log.md`\n\nFormat imposé, append en fin :\n\n```markdown\n## [AAAA-MM-JJ] <opération> | <titre>\n- <fait 1>\n- <fait 2>\n- Notes : [[lien]]\n```\n\n### 4. Mettre à jour les pages liées\n\n- Hub du projet si note projet\n- Fiches citées en \"Voir aussi\"\n- Toute page qui référence le concept modifié\n\n### 5. Zéro secret\n\n- Jamais de clé API, token, mot de passe dans le vault\n- Le hook secret-scan bloque de toute façon\n\n## Règles absolues\n\n- Append + retouche ciblée, JAMAIS de réécriture en bloc\n- Liens `[[...]]` systématiques\n- Faits datés et sourcés\n- Une page atomique par concept\n- Toute écriture = note + index + log + pages liées (ingest COMPLET)\n","file_size_bytes":2211,"lines_read":84,"next_offset":null,"offset":0,"path":"/mnt/c/Users/mariu/Documents/Projets/IA Factory/ia-factory/skills/ecrire-memoire/SKILL.md","returned_bytes":2211,"total_lines":84,"was_truncated":false}
+---
+name: ecrire-memoire
+description: "Écrire dans la mémoire du vault avec ingest complet : append ciblé + gabarit de fiche + index si nouvelle + log + liens [[...]] + zéro secret. Usage: /ecrire-memoire <type> <contenu>"
+user-invocable: true
+allowed-tools: read_file write_file edit bash
+---
+
+# /ecrire-memoire — Ingest complet dans le vault
+
+Usage : `/ecrire-memoire <type> <titre> | <contenu>`
+
+Types : `fiche` (connaissance transverse), `projet` (note projet), `log` (entrée log seule), `qr` (question-réponse)
+
+## Protocole d'ingest complet (TOUTES les étapes, toujours)
+
+### 1. Écrire/mettre à jour la note cible
+
+- **Jamais de réécriture en bloc** : append en fin de fichier, ou retouche ciblée (edit sur la section concernée)
+- **Fiche connaissance** → `vault/connaissances/<sujet>.md` avec gabarit :
+
+```markdown
+# <Sujet>
+
+Date : AAAA-MM-JJ
+Source : <projet/session>
+Type : fiche | Q&R
+
+## Problème
+<une ligne>
+
+## Preuve
+```bash
+$ <commande exacte>
+<sortie exacte>
+```
+
+## Solution
+<étapes concrètes>
+
+## Pièges
+- ...
+
+## Voir aussi
+- [[...]]
+```
+
+- **Note projet** → `vault/projets/<nom>/<note>.md` (etat.md, attentes.md, etc.)
+- **Q&R** → fiche connaissances marquée `(Q&R)` OU section Décisions dans `projets/<nom>/etat.md`
+
+### 2. Mettre à jour `vault/index.md`
+
+- Si nouvelle fiche : ajouter UNE ligne dans la bonne section avec lien `[[...]]` + résumé
+- Garder l'index ≤ 80 lignes
+- Si projet : UNE ligne par projet vers son hub `[[projets/<nom>/<nom>|<nom>]]`
+
+### 3. Ajouter une entrée dans `vault/log.md`
+
+Format imposé, append en fin :
+
+```markdown
+## [AAAA-MM-JJ] <opération> | <titre>
+- <fait 1>
+- <fait 2>
+- Notes : [[lien]]
+```
+
+### 4. Mettre à jour les pages liées
+
+- Hub du projet si note projet
+- Fiches citées en "Voir aussi"
+- Toute page qui référence le concept modifié
+
+### 5. Zéro secret
+
+- Jamais de clé API, token, mot de passe dans le vault
+- Le hook secret-scan bloque de toute façon
+
+## Règles absolues
+
+- Append + retouche ciblée, JAMAIS de réécriture en bloc
+- Liens `[[...]]` systématiques
+- Faits datés et sourcés
+- Une page atomique par concept
+- Toute écriture = note + index + log + pages liées (ingest COMPLET)

@@ -1,1 +1,37 @@
-{"content":"---\nname: factory-release\ndescription: \"Merger dev → main avec un numéro de version obligatoire. Usage: /factory-release v1.2.3 — crée un tag, merge, pousse. main = déployé/actif uniquement.\"\nuser-invocable: true\nallowed-tools: bash\n---\n\n# /factory-release — Release sur main avec version\n\nUsage : `/factory-release v1.2.3`\n\n## Protocole\n\n1. **Vérifier** : être sur `dev`, worktree propre, CI verte sur dev\n2. **Vérifier le numéro de version** : format `vMAJOR.MINOR.PATCH` obligatoire\n3. **Merger** : `git checkout main && git merge --no-ff dev -m \"Release v1.2.3\"`\n4. **Tagger** : `git tag -a v1.2.3 -m \"Release v1.2.3\"`\n5. **Pousser** : `git push origin main && git push origin v1.2.3`\n6. **Retourner sur dev** : `git checkout dev`\n7. **Ingest mémoire** : entrée dans vault/log.md + mise à jour etat.md du projet\n\n## Règles\n\n- `main` = déployé et actif UNIQUEMENT\n- `dev` = développement, tests d'installation\n- Jamais de merge sur main sans numéro de version\n- Jamais de force push sur main\n- Le merge sur main est TOUJOURS manuel (cette commande)\n\n## Workflow git de la factory\n\n```\nfeature/<nom>  →  dev  →  main (via /factory-release vX.Y.Z uniquement)\n   ↑              ↑        ↑\n codeur         merge     tag + déployé\n                agent\n```\n","file_size_bytes":1289,"lines_read":37,"next_offset":null,"offset":0,"path":"/mnt/c/Users/mariu/Documents/Projets/IA Factory/ia-factory/skills/factory-release/SKILL.md","returned_bytes":1289,"total_lines":37,"was_truncated":false}
+---
+name: factory-release
+description: "Merger dev → main avec un numéro de version obligatoire. Usage: /factory-release v1.2.3 — crée un tag, merge, pousse. main = déployé/actif uniquement."
+user-invocable: true
+allowed-tools: bash
+---
+
+# /factory-release — Release sur main avec version
+
+Usage : `/factory-release v1.2.3`
+
+## Protocole
+
+1. **Vérifier** : être sur `dev`, worktree propre, CI verte sur dev
+2. **Vérifier le numéro de version** : format `vMAJOR.MINOR.PATCH` obligatoire
+3. **Merger** : `git checkout main && git merge --no-ff dev -m "Release v1.2.3"`
+4. **Tagger** : `git tag -a v1.2.3 -m "Release v1.2.3"`
+5. **Pousser** : `git push origin main && git push origin v1.2.3`
+6. **Retourner sur dev** : `git checkout dev`
+7. **Ingest mémoire** : entrée dans vault/log.md + mise à jour etat.md du projet
+
+## Règles
+
+- `main` = déployé et actif UNIQUEMENT
+- `dev` = développement, tests d'installation
+- Jamais de merge sur main sans numéro de version
+- Jamais de force push sur main
+- Le merge sur main est TOUJOURS manuel (cette commande)
+
+## Workflow git de la factory
+
+```
+feature/<nom>  →  dev  →  main (via /factory-release vX.Y.Z uniquement)
+   ↑              ↑        ↑
+ codeur         merge     tag + déployé
+                agent
+```

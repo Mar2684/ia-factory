@@ -1,1 +1,45 @@
-{"content":"---\nname: factory\ndescription: \"Démarrer une mission IA Factory : /factory <idée> — lance la boucle complète. Le code va sur dev, jamais sur main directement. Release sur main via /factory-release vX.Y.Z\"\nuser-invocable: true\nallowed-tools: bash read_file write_file edit agents_spawn\n---\n\n# /factory — Démarrer une mission complète\n\nUsage : `/factory <description du logiciel voulu>`\n\n## Boucle (9 étapes)\n\n1. **Cadrage** → CDC + maquettes + F1..Fn + « cadré »\n2. **Architecte** → plan technique (+ éclaireur si besoin)\n3. **Codeur** → grosse passe sur `feature/<nom>`, merge sur **`dev`**\n4. **Examinateur** → revue PASS/FAIL\n5. **Vérificateur UX** → agent-desktop teste l'app\n6. **Goût humain** → liste complète des retours\n7. **Retoucheur** → 1 fix si retours\n8. **Merge sur dev** + push + ingest mémoire\n9. **Rapport**\n\n## Workflow Git\n\n```\nfeature/<nom>  →  dev  →  main (via /factory-release vX.Y.Z uniquement)\n```\n\n- Les agents codent sur `feature/*` et mergent sur **`dev`**\n- **`main` = déployé/actif uniquement** — jamais de code directement dessus\n- Release sur main : `/factory-release v1.2.3` (numéro de version obligatoire)\n\n## Différence avec /factory-loop\n\n| Commande | Rôle |\n|---|---|\n| `/factory <idée>` | Lance une **mission complète** (les 9 étapes, une seule fois) |\n| `/factory-loop` | Configure les **boucles de fond** (/loop cron) : vigie CI toutes les 5 min + rappel goût toutes les 2h, qui tournent EN PARALLÈLE de la mission |\n\n→ `/factory` c'est le verbe principal. `/factory-loop` c'est la config des tâches récurrentes qui surveillent pendant que ça tourne.\n\n## Mémoire\n\n- `/lire-memoire <sujet>` avant toute recherche\n- `/ecrire-memoire <type> <contenu>` après chaque apprentissage\n- Ingest complet toujours (note + index + log + liens)\n","file_size_bytes":1825,"lines_read":47,"next_offset":null,"offset":0,"path":"/mnt/c/Users/mariu/Documents/Projets/IA Factory/ia-factory/skills/factory/SKILL.md","returned_bytes":1825,"total_lines":47,"was_truncated":false}
+---
+name: factory
+description: "Démarrer une mission IA Factory : /factory <idée>. Phase 1 : TU fais le cadrage conversationnel avec l'humain (questions + maquette + F1..Fn + 'cadré'). Phase 2 : tu spawnes l'orchestrateur qui pilote les étapes 2-9."
+user-invocable: true
+allowed-tools: bash read_file write_file edit agents_spawn
+---
+
+# /factory — Démarrer une mission complète
+
+Usage : `/factory <description du logiciel voulu>`
+
+## ⚠️ RÈGLE ABSOLUE : deux phases, ne fais PAS tout toi-même
+
+### Phase 1 — TU (la session principale) fais le CADRAGE conversationnel
+
+Un subagent ne peut PAS parler à l'humain. Donc le cadrage, c'est TOI qui le fais :
+
+1. **Pose des questions** à l'humain pour comprendre le besoin réel
+2. **Maquette HTML obligatoire** si l'app a une interface visuelle → `maquette.html`
+3. **Numérote** chaque attente : F1, F2, F3...
+4. **Section Design** écrite (charte, couleurs, typo) pour tout élément visible neuf
+5. **Cibles mesurables** : px, ms, count pour chaque contrainte UI
+6. **Hors-scope** explicite
+7. **Attends le mot « cadré »** de l'humain → sauvegarde dans `vault/projets/<nom>/cadrage/v1.md`
+
+### Phase 2 — Tu spawnes l'ORCHESTRATEUR (ne fais rien d'autre toi-même)
+
+``` 
+spawn profil "orchestrateur" avec le message :
+"CDC validé dans vault/projets/<nom>/cadrage/v1.md. Lance les étapes 2-9 :
+architecte → codeur → examinateur → vérificateur-ux → goût humain → retoucheur → merge dev → rapport."
+```
+
+L'orchestrateur spawne lui-même les autres subagents (architecte, codeur, etc.).
+
+## Workflow Git
+
+```
+feature/<nom>  →  dev  →  main (via /factory-release vX.Y.Z uniquement)
+```
+
+## Mémoire
+
+- `/lire-memoire <sujet>` avant toute recherche
+- `/ecrire-memoire <type> <contenu>` après chaque apprentissage
