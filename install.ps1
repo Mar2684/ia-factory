@@ -1,77 +1,103 @@
-﻿@echo off
-REM ============================================================
-REM  IA Factory - Installateur Windows (niveau machine, 1 fois)
-REM  Copie skills, agents, hooks, MCP agent-desktop dans ~/.vibe/
-REM ============================================================
-setlocal enabledelayedexpansion
+﻿#Requires -Version 5.1
+<#
+.SYNOPSIS
+    IA Factory - Installateur Windows (niveau machine, une seule fois).
 
-set "SRC=%~dp0"
-set "VIBE_HOME=%USERPROFILE%\.vibe"
+.DESCRIPTION
+    Copie skills, agents, MCP agent-desktop dans ~/.vibe/
+    Usage: .\install.ps1
+#>
 
-echo ============================================
-echo  Installation IA Factory dans %VIBE_HOME%
-echo ============================================
+$ErrorActionPreference = "Stop"
 
-REM --- 1. Skills (depuis le repo) ---
-if not exist "%VIBE_HOME%\skills" mkdir "%VIBE_HOME%\skills"
-for /d %%D in ("%SRC%skills\*") do (
-    echo [OK] Skill %%~nxD
-    if exist "%VIBE_HOME%\skills\%%~nxD" rmdir /s /q "%VIBE_HOME%\skills\%%~nxD"
-    xcopy /E /I /Y "%SRC%skills\%%~nxD" "%VIBE_HOME%\skills\%%~nxD" >nul
-)
+$SRC = $PSScriptRoot
+$VIBE_HOME = Join-Path $env:USERPROFILE ".vibe"
 
-REM --- 2. Agents (profils TOML) ---
-if not exist "%VIBE_HOME%\agents" mkdir "%VIBE_HOME%\agents"
-for %%F in ("%SRC%agents\*.toml") do (
-    echo [OK] Agent %%~nxF
-    copy /Y "%SRC%agents\%%~nxF" "%VIBE_HOME%\agents\%%~nxF" >nul
-)
+Write-Host "============================================" -ForegroundColor Cyan
+Write-Host " Installation IA Factory dans $VIBE_HOME" -ForegroundColor Cyan
+Write-Host "============================================" -ForegroundColor Cyan
 
-REM --- 3. Skill agent-desktop (depuis le binaire npm) ---
-set "AD_BIN=%APPDATA%\npm\node_modules\agent-desktop\bin\agent-desktop-win32-x64.exe"
-if exist "%AD_BIN%" (
-    echo [OK] Skill agent-desktop depuis le binaire npm
-    if not exist "%VIBE_HOME%\skills\agent-desktop\references" mkdir "%VIBE_HOME%\skills\agent-desktop\references"
-    "%AD_BIN%" skills get desktop > "%VIBE_HOME%\skills\agent-desktop\SKILL.md" 2>nul
-    "%AD_BIN%" skills get platform >> "%VIBE_HOME%\skills\agent-desktop\SKILL.md" 2>nul
-    "%AD_BIN%" skills get desktop workflows >> "%VIBE_HOME%\skills\agent-desktop\SKILL.md" 2>nul
-    "%AD_BIN%" skills get desktop commands-observation > "%VIBE_HOME%\skills\agent-desktop\references\commands-observation.md" 2>nul
-    "%AD_BIN%" skills get desktop commands-interaction > "%VIBE_HOME%\skills\agent-desktop\references\commands-interaction.md" 2>nul
-    "%AD_BIN%" skills get desktop commands-system > "%VIBE_HOME%\skills\agent-desktop\references\commands-system.md" 2>nul
-) else (
-    echo [WARN] agent-desktop non trouve. Installe: npm install -g agent-desktop
-)
+# --- 1. Skills (depuis le repo) ---
+$skillsDest = Join-Path $VIBE_HOME "skills"
+if (-not (Test-Path $skillsDest)) { New-Item -ItemType Directory -Path $skillsDest -Force | Out-Null }
 
-REM --- 4. MCP agent-desktop dans config.toml ---
-findstr /C:"agent-desktop" "%VIBE_HOME%\config.toml" >nul 2>&1
-if errorlevel 1 (
-    echo [OK] MCP agent-desktop ajoute a config.toml
-    echo. >> "%VIBE_HOME%\config.toml"
-    echo [[mcp_servers]] >> "%VIBE_HOME%\config.toml"
-    echo name = "agent-desktop" >> "%VIBE_HOME%\config.toml"
-    echo transport = "stdio" >> "%VIBE_HOME%\config.toml"
-    echo command = "%APPDATA%\npm\node_modules\agent-desktop\bin\agent-desktop-win32-x64.exe" >> "%VIBE_HOME%\config.toml"
-    echo args = ["mcp"] >> "%VIBE_HOME%\config.toml"
-) else (
-    echo [OK] MCP agent-desktop deja configure
-)
+$skillsSrc = Join-Path $SRC "skills"
+Get-ChildItem -Path $skillsSrc -Directory | ForEach-Object {
+    $dest = Join-Path $skillsDest $_.Name
+    Write-Host "[OK] Skill $($_.Name)" -ForegroundColor Green
+    if (Test-Path $dest) { Remove-Item -Path $dest -Recurse -Force }
+    Copy-Item -Path $_.FullName -Destination $dest -Recurse -Force
+}
 
-REM --- 5. Hooks utilisateur (garde-fous globaux) ---
-if not exist "%VIBE_HOME%\hooks.toml" (
-    copy /Y "%SRC%hooks\hooks.toml" "%VIBE_HOME%\hooks.toml" >nul
-    echo [OK] hooks.toml utilisateur copie
-)
+# --- 2. Agents (profils TOML) ---
+$agentsDest = Join-Path $VIBE_HOME "agents"
+if (-not (Test-Path $agentsDest)) { New-Item -ItemType Directory -Path $agentsDest -Force | Out-Null }
 
-echo.
-echo ============================================
-echo  Installation terminee.
-echo ============================================
-echo.
-echo  Pour chaque nouveau projet logiciel:
-echo    1. Terminal PowerShell Windows:
-echo         cd %%USERPROFILE%%\ia-factory
-echo         .\nouveau-projet.ps1 -Nom "mon-app" -GitHub "Mar2684/mon-app"
-echo    2. Dans Vibe CLI dans le dossier du projet: /reload
-echo    3. /cadrage ^<idee^>  puis  /factory
-echo.
-echo  Pense a lancer /reload dans Vibe pour charger skills/agents/MCP.
+$agentsSrc = Join-Path $SRC "agents"
+Get-ChildItem -Path $agentsSrc -Filter "*.toml" | ForEach-Object {
+    Write-Host "[OK] Agent $($_.Name)" -ForegroundColor Green
+    Copy-Item -Path $_.FullName -Destination (Join-Path $agentsDest $_.Name) -Force
+}
+
+# --- 3. Skill agent-desktop (depuis le binaire npm) ---
+$AD_BIN = Join-Path $env:APPDATA "npm\node_modules\agent-desktop\bin\agent-desktop-win32-x64.exe"
+if (Test-Path $AD_BIN) {
+    Write-Host "[OK] Skill agent-desktop depuis le binaire npm" -ForegroundColor Green
+    $adSkillDir = Join-Path $skillsDest "agent-desktop"
+    $adRefsDir = Join-Path $adSkillDir "references"
+    if (-not (Test-Path $adRefsDir)) { New-Item -ItemType Directory -Path $adRefsDir -Force | Out-Null }
+
+    $core = & $AD_BIN skills get desktop 2>$null | ConvertFrom-Json
+    $platform = & $AD_BIN skills get platform 2>$null | ConvertFrom-Json
+    $workflows = & $AD_BIN skills get desktop workflows 2>$null | ConvertFrom-Json
+    $obs = & $AD_BIN skills get desktop commands-observation 2>$null | ConvertFrom-Json
+    $inter = & $AD_BIN skills get desktop commands-interaction 2>$null | ConvertFrom-Json
+    $sys = & $AD_BIN skills get desktop commands-system 2>$null | ConvertFrom-Json
+
+    $skillMd = "---`nname: agent-desktop`ndescription: Operate Windows desktop apps via UI Automation (agent-desktop CLI v1.3.1). 61 commands, snapshot/ref loop, headless by default.`nuser-invocable: false`nallowed-tools: bash`n---`n`n" +
+        $core.data.content + "`n`n" + $platform.data.content + "`n`n" + $workflows.data.content
+    [System.IO.File]::WriteAllText((Join-Path $adSkillDir "SKILL.md"), $skillMd, (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText((Join-Path $adRefsDir "commands-observation.md"), $obs.data.content, (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText((Join-Path $adRefsDir "commands-interaction.md"), $inter.data.content, (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText((Join-Path $adRefsDir "commands-system.md"), $sys.data.content, (New-Object System.Text.UTF8Encoding($false)))
+} else {
+    Write-Host "[WARN] agent-desktop non trouve. Installe: npm install -g agent-desktop" -ForegroundColor Yellow
+}
+
+# --- 4. MCP agent-desktop dans config.toml ---
+$configPath = Join-Path $VIBE_HOME "config.toml"
+$configContent = if (Test-Path $configPath) { Get-Content $configPath -Raw } else { "" }
+if ($configContent -notmatch "agent-desktop") {
+    $mcpBlock = @"
+
+[[mcp_servers]]
+name = "agent-desktop"
+transport = "stdio"
+command = "$env:APPDATA\npm\node_modules\agent-desktop\bin\agent-desktop-win32-x64.exe"
+args = ["mcp"]
+"@
+    Add-Content -Path $configPath -Value $mcpBlock -Encoding UTF8
+    Write-Host "[OK] MCP agent-desktop ajoute a config.toml" -ForegroundColor Green
+} else {
+    Write-Host "[OK] MCP agent-desktop deja configure" -ForegroundColor Green
+}
+
+# --- 5. Hooks utilisateur ---
+$hooksDest = Join-Path $VIBE_HOME "hooks.toml"
+if (-not (Test-Path $hooksDest)) {
+    Copy-Item (Join-Path $SRC "hooks\hooks.toml") $hooksDest -Force
+    Write-Host "[OK] hooks.toml utilisateur copie" -ForegroundColor Green
+}
+
+Write-Host ""
+Write-Host "============================================" -ForegroundColor Cyan
+Write-Host " Installation terminee." -ForegroundColor Cyan
+Write-Host "============================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Nouveau projet :"
+Write-Host "  cd $env:USERPROFILE\ia-factory"
+Write-Host "  .\nouveau-projet.ps1 -Nom 'mon-app' -GitHub 'Mar2684/mon-app'"
+Write-Host "  cd $env:USERPROFILE\Documents\Projets\mon-app"
+Write-Host "  # dans Vibe CLI : /reload  puis  /cadrage <idee>  puis  /factory"
+Write-Host ""
+Write-Host "Lance /reload dans Vibe pour charger skills/agents/MCP."
