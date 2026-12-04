@@ -50,7 +50,7 @@ HUMAIN : idée
 7. Mono-chantier
 8. Humain aux 3 portes (cadrage, goût, merge)
 9. Économie par la structure, pas le modèle
-10. /loop = vigie + rappel (/factory-loop)
+10. /loop = UNIQUEMENT rappel goût (2h). PAS de vigie CI auto (interrompt les subagents)
 11. agent-desktop pour la vérif UX réelle
 12. Multi-projets : un dossier par projet, vault partagé
 13. Garde-fous en dur (hooks pre_tool)
@@ -75,4 +75,4 @@ feature/<nom>  →  dev  →  main
 - **Éclaireur** : appelé à la demande par architecte ou codeur
 - **agent-desktop** : MCP stdio (tools desktop_*) + skill ~/.vibe/skills/agent-desktop/
 - **Orchestration** : la SESSION principale orchestre (les subagents ne peuvent pas spawn d'autres subagents)
-- **/loop** : vigie CI (5 min) + rappel goût (2h)
+- **/loop** : rappel goût uniquement (2h). JAMAIS de vigie CI auto — les loops se déclenchent quand la session est idle, même pendant un subagent

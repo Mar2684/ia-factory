@@ -48,6 +48,10 @@ L'architecte ou le codeur dit "j'ai besoin de tester X" dans son résultat → T
 feature/<nom>  →  dev  →  main (via /factory-release vX.Y.Z uniquement)
 ```
 
+## ⚠️ /loop : NE PAS lancer de vigie CI automatique
+
+Les loops se déclenchent quand la session est idle — y compris pendant qu'un subagent tourne → la loop interrompt le subagent. **Ne lance JAMAIS `/factory-loop` en vigie CI pendant une mission.** Seul le rappel goût (2h) est sûr, et uniquement en phase de goût humain.
+
 ## Mémoire
 
 - `/lire-memoire <sujet>` avant toute recherche

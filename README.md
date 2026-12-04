@@ -98,10 +98,12 @@ vault/
 
 Règles : liens `[[...]]` systématiques, jamais de réécriture en bloc, zéro secret, ingest complet à chaque écriture.
 
-## 🔁 Les /loop (tournent en fond pendant une mission)
+## 🔁 Les /loop
 
-- **Vigie** : toutes les 5 min → vérifie CI, stagnation, anomalies → escalade
-- **Rappel goût** : toutes les 2h → notifie que le goût humain est en attente
+> ⚠️ **Ne JAMAIS lancer de vigie CI en loop automatique** : les loops se déclenchent quand la session est idle, y compris pendant qu'un subagent code → la loop interrompt le codeur. La CI GitHub Actions finale suffit.
+
+- **Rappel goût** (seul recommandé) : toutes les 2h, notifie que le goût humain est en attente — uniquement en phase de goût
+
 
 ## 🔒 Garde-fous (hooks durs dans `.vibe/hooks.toml`)
 
